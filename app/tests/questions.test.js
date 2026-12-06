@@ -22,7 +22,7 @@ before(async () => {
     env: { ...process.env, PORT: String(port), HOST: '127.0.0.1', DATA_DIR: dir, AI_PROVIDER: 'demo' },
     stdio: 'ignore',
   });
-  for (let i = 0; i < 80; i++) {
+  for (let i = 0; i < 450; i++) {
     try { await request('/api/config'); return; } catch { await new Promise(resolve => setTimeout(resolve, 100)); }
   }
   throw new Error('Test server did not start');
@@ -101,4 +101,52 @@ test('loading an older store preserves its recordings, sessions and drafts', () 
   assert.ok(Array.isArray(store.db.questions));
   const reloaded = new Store(legacy);
   assert.deepEqual(reloaded.db, store.db);
+});
+
+test('ordinary calls offer a family question and accept it only after a choice', async () => {
+  const q = (await request('/api/questions', 'POST', { book: 'offer-family', person: 'elder', text: 'How did you meet?', by: 'Mei' })).data;
+  const start = async () => (await request('/api/sessions', 'POST', { book: 'offer-family', person: 'elder' })).data;
+  const s = await start();
+  assert.equal(s.question, null);
+  assert.equal(s.questionOffer.id, q.id);
+  assert.equal(s.questionOffer.by, 'Mei');
+  const accepted = await request(`/api/sessions/${s.id}/question`, 'POST', { choice: 'accept' });
+  assert.equal(accepted.data.question, q.id);
+  assert.equal(accepted.data.questionText, q.text);
+  assert.equal((await request(`/api/sessions/${s.id}`)).data.questionDecision, 'accept');
+  const s2 = await start();
+  await request(`/api/sessions/${s2.id}/question`, 'POST', { choice: 'chat' });
+  assert.equal((await request('/api/questions?book=offer-family')).data[0].status, 'pending');
+  const s3 = await start();
+  await request(`/api/sessions/${s3.id}/question`, 'POST', { choice: 'later' });
+  assert.equal((await start()).questionOffer, null);
+});
+
+test('dismissing an offered question removes it from future offers and rejects unrelated choices', async () => {
+  const q = (await request('/api/questions', 'POST', { book: 'dismiss-family', person: 'elder', text: 'Would you like to share?' })).data;
+  const s = (await request('/api/sessions', 'POST', { book: 'dismiss-family', person: 'elder' })).data;
+  assert.equal((await request(`/api/sessions/${s.id}/question`, 'POST', { choice: 'invalid' })).status, 400);
+  await request(`/api/sessions/${s.id}/question`, 'POST', { choice: 'dismiss' });
+  assert.equal((await request('/api/questions?book=dismiss-family')).data[0].status, 'dismissed');
+  const next = (await request('/api/sessions', 'POST', { book: 'dismiss-family', person: 'elder' })).data;
+  assert.equal(next.questionOffer, null);
+  assert.equal((await request(`/api/questions/${q.id}/reopen`, 'POST', {})).status, 200);
+  const reopened = (await request('/api/sessions', 'POST', { book: 'dismiss-family', person: 'elder' })).data;
+  assert.equal(reopened.questionOffer.id, q.id);
+});
+
+test('an unrelated story can leave the offered question pending and topic tags survive editing', async () => {
+  const q = (await request('/api/questions', 'POST', { book: 'topic-family', person: 'elder', text: 'Who taught you?', topicIds: ['teachers'] })).data;
+  const s = (await request('/api/sessions', 'POST', { book: 'topic-family', person: 'elder', question: q.id })).data;
+  assert.deepEqual(s.topicIds, ['teachers']);
+  const d = (await request('/api/drafts', 'POST', { book: 'topic-family', person: 'elder', session: s.id, original: 'We played outside.', answersQuestion: false, topicIds: ['play'] })).data;
+  assert.equal(d.question, null);
+  await request(`/api/drafts/${d.id}`, 'PUT', { status: 'published', topicIds: ['play', 'home'] });
+  assert.equal((await request('/api/questions?book=topic-family')).data[0].status, 'pending');
+  const saved = (await request('/api/drafts?book=topic-family')).data[0];
+  assert.deepEqual(saved.topicIds, ['play', 'home']);
+  const continued = (await request('/api/sessions', 'POST', { book: 'topic-family', person: 'elder', mode: 'continue' })).data;
+  const more = (await request('/api/sessions', 'POST', { book: 'topic-family', person: 'elder', mode: 'more' })).data;
+  assert.equal(continued.questionOffer, null);
+  assert.equal(more.questionOffer, null);
 });

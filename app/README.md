@@ -2,6 +2,10 @@
 
 ## Family questions and timeline
 
+New calls now offer the oldest available pending question for that person, naming the family member who asked. The storyteller can answer, leave it for another day (offers pause for 24 hours), just chat for this session, or set the question aside. Common Mandarin, English, and Malay choice phrases work through the transcript, alongside explicit buttons. Continuing a conversation or adding to a chapter preserves that conversation instead of offering a new question. Set-aside questions can be restored from the inbox. Review includes a checkbox so an unrelated story can be saved without marking the question answered.
+
+**Discover** opens five topic bars, also shown below bookshelf updates. Each counts three predefined conversation topics with saved stories for the selected person. Existing sample chapters have curated tags. New stories inherit tags from discovery questions, and families can change topics in review, draft editing, or chapter editing. Drafts and rehearsals do not increase coverage. Opening a bar shows source stories and prompts that can be sent to the inbox. Counts describe this prompt catalogue, rather than the completeness of a person's life.
+
 The Node app now has **Questions** and **Timeline** in the top navigation. A question can be answered through the existing call or with a typed draft. Publishing marks the question answered and links back to the book. Removing that answer returns the question to pending. The shelf shows pending questions and recently published stories.
 
 The timeline combines the book's dated chapters with newly published stories. Unknown years stay undated. The Lim sample book includes two new fictional accounts, set during the invasion of Malaya and May 1969. Each is labelled as fictional dialogue, with separate historical context linked to the Australian War Memorial or The Star / R.AGE. No recording is supplied for these fictional accounts. Existing original scripts and recordings retain their provenance.
