@@ -134,7 +134,7 @@ async function api(req, res, url) {
     const b = await readJSON(req);
     const text = String(b.text || '').trim();
     if (!b.book || !b.person || !text || text.length > 1000) return send(res, 400, { error: 'Choose a family member and enter a question of up to 1,000 characters.' });
-    const q = { id: store.id('q'), book: String(b.book), person: String(b.person), text, by: String(b.by || 'Family').slice(0, 100), status: 'pending', created: Date.now(), sample: false };
+    const q = { id: store.id('q'), book: String(b.book), person: String(b.person), text, by: String(b.by || 'Family').slice(0, 100), topicIds: Array.isArray(b.topicIds) ? b.topicIds.filter(x => typeof x === 'string').slice(0, 15) : [], status: 'pending', created: Date.now(), sample: false };
     store.db.questions.push(q); store.save();
     return send(res, 200, q);
   }
@@ -186,8 +186,13 @@ async function api(req, res, url) {
     const b = await readJSON(req);
     const question = b.question && store.db.questions.find(q => q.id === b.question);
     if (b.question && (!question || question.book !== b.book || question.person !== b.person || question.status !== 'pending')) return send(res, 400, { error: 'This question is unavailable for this family member.' });
+    const offered = !question && !['continue', 'more'].includes(b.mode) ? store.db.questions
+      .filter(q => q.book === b.book && q.person === b.person && q.status === 'pending' && !(q.deferredUntil > Date.now()))
+      .sort((a, b) => a.created - b.created)[0] : null;
     const s = {
-      question: question?.id || null, questionText: question?.text || '', consent: null,
+      questionOffer: offered ? { id: offered.id, text: offered.text, by: offered.by } : null,
+      questionDecision: question ? 'accept' : null,
+      question: question?.id || null, questionText: question?.text || '', questionBy: question?.by || '', topicIds: question?.topicIds || [], consent: null,
       id: store.id('s'), book: b.book, person: b.person, personName: b.personName || '', mode: ['continue', 'more'].includes(b.mode) ? b.mode : 'new',
       status: 'active', created: Date.now(), updated: Date.now(), messages: [], audio: [], memory: String(b.memory || '').slice(0, 4000), topic: b.topic || '', continues: b.continues || null,
     };
@@ -195,6 +200,28 @@ async function api(req, res, url) {
     return send(res, 200, s);
   }
   let mm;
+  if ((mm = m(/^\/api\/questions\/([\w-]+)\/reopen$/)) && req.method === 'POST') {
+    const q = store.db.questions.find(q => q.id === mm[1]);
+    if (!q) return send(res, 404, { error: 'Question not found.' });
+    if (q.status === 'answered') return send(res, 409, { error: 'This question already has an answer.' });
+    q.status = 'pending'; delete q.deferredUntil; store.save();
+    return send(res, 200, q);
+  }
+  if ((mm = m(/^\/api\/sessions\/([\w-]+)\/question$/)) && req.method === 'POST') {
+    const s = store.db.sessions.find(s => s.id === mm[1]);
+    if (!s) return send(res, 404, { error: 'Session not found.' });
+    const { choice } = await readJSON(req);
+    if (!['accept', 'later', 'dismiss', 'chat'].includes(choice)) return send(res, 400, { error: 'Choose an answer option.' });
+    if (s.questionDecision === choice) return send(res, 200, pub(s));
+    if (!s.questionOffer || s.questionDecision || ['saved', 'discarded'].includes(s.status)) return send(res, 409, { error: 'This question offer has already been handled.' });
+    const q = store.db.questions.find(q => q.id === s.questionOffer.id && q.book === s.book && q.person === s.person);
+    if (!q || q.status !== 'pending') return send(res, 409, { error: 'This question is no longer waiting for an answer.' });
+    if (choice === 'accept') { s.question = q.id; s.questionText = q.text; s.questionBy = q.by; s.topicIds = q.topicIds || []; }
+    if (choice === 'later') q.deferredUntil = Date.now() + 86400000;
+    if (choice === 'dismiss') q.status = 'dismissed';
+    s.questionDecision = choice; s.updated = Date.now(); store.save();
+    return send(res, 200, pub(s));
+  }
   if ((mm = m(/^\/api\/sessions\/([\w-]+)$/))) {
     const s = store.db.sessions.find(x => x.id === mm[1]);
     if (!s) return send(res, 404, { error: 'No such session' });
@@ -250,12 +277,13 @@ async function api(req, res, url) {
     if (b.session && (!session || session.book !== b.book || session.person !== b.person || session.status === 'discarded')) return send(res, 400, { error: 'The recording session does not match this story.' });
     const existing = session && store.db.drafts.find(d => d.session === session.id);
     if (existing) return send(res, 200, existing);
-    const questionId = session?.question || b.question || null;
+    const questionId = b.answersQuestion === false ? null : session?.question || b.question || null;
     const question = questionId && store.db.questions.find(q => q.id === questionId);
     if (questionId && (!question || question.book !== b.book || question.person !== b.person)) return send(res, 400, { error: 'The question does not match this story.' });
     if (!String(b.original || '').trim()) return send(res, 400, { error: 'Add the storyteller’s words before saving.' });
     const d = {
       clientId: String(b.clientId || '').slice(0, 100), question: questionId, questionText: question?.text || '',
+      topicIds: Array.isArray(b.topicIds) ? b.topicIds.filter(x => typeof x === 'string').slice(0, 15) : question?.topicIds || [],
       id: store.id('d'), book: b.book, person: b.person, status: 'draft', created: Date.now(), updated: Date.now(),
       title: b.title || 'Untitled story', y: b.y ? Number(b.y) || null : null, place: b.place || '', scene: b.scene || 'generic',
       original: b.original || '',          // her exact words, verbatim from the transcript, never AI-edited
@@ -279,6 +307,7 @@ async function api(req, res, url) {
       const question = d.question && store.db.questions.find(q => q.id === d.question);
       if (b.status === 'published' && question?.answerStory && question.answerStory !== d.id) return send(res, 409, { error: 'This question already has a published answer.' });
       for (const k of ['title', 'y', 'place', 'sum', 'en', 'ms', 'status', 'scene', 'original']) if (k in b) d[k] = b[k];
+      if (Array.isArray(b.topicIds)) d.topicIds = b.topicIds.filter(x => typeof x === 'string').slice(0, 15);
       if (question && d.status === 'published') { question.status = 'answered'; question.answerStory = d.id; }
       if (question && d.status === 'draft' && question.answerStory === d.id) { question.status = 'pending'; delete question.answerStory; }
       d.updated = Date.now(); store.save();

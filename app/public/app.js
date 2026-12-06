@@ -114,6 +114,7 @@ async function route() {
   if (!h) { if (S.landed && S.route && S.route !== '#/') return nav(S.route); return showLanding(); }
   if (!['call', 'review'].includes(v)) { S.route = location.hash; save(); }
   if (v === 'shelf') return showShelf();
+  if (v === 'discover') return window.Discovery.show(a || S.book, b);
   if (v === 'questions') return window.Community.showQuestions(a || S.book);
   if (v === 'timeline') return window.Community.showTimeline(a || S.book);
   if (v === 'book') return showBook(a, b === undefined ? null : Number(b));
@@ -537,11 +538,11 @@ function addStoryModal(pid) {
    <label class="field"><span>${esc(f.call)}'s own words (原文), exactly as said</span><textarea name="original" required placeholder="天还没亮就起身做 kuih…"></textarea></label>
    <label class="field"><span>English translation (optional, kept separately)</span><textarea name="en"></textarea></label>
    <label class="field"><span>Scene</span><select name="scene">${SCENES.map(k => `<option value="${k}">${SCENE_LBL[k]}</option>`).join('')}</select></label>
-   <div class="rbtns"><button class="btn amb" type="submit">Save as a draft page</button></div></form>`, el => {
+   ${window.TopicGuide ? TopicGuide.choices() : ''}<div class="rbtns"><button class="btn amb" type="submit">Save as a draft page</button></div></form>`, el => {
     $('#typeIt', el).onclick = () => { $('#sf', el).hidden = false; $('#sf input', el).focus(); };
     $('#sf', el).onsubmit = async e => {
       e.preventDefault(); const fd = new FormData(e.target), g = k => String(fd.get(k) || '').trim();
-      const d = await api('/api/drafts', { method: 'POST', body: { book: b.id, person: pid, title: g('title'), y: g('y'), place: g('place'), original: g('original'), en: g('en'), scene: g('scene'), origin: 'typed', by: U().name } });
+      const d = await api('/api/drafts', { method: 'POST', body: { book: b.id, person: pid, title: g('title'), y: g('y'), place: g('place'), original: g('original'), en: g('en'), scene: g('scene'), origin: 'typed', topicIds: fd.getAll('topicIds'), by: U().name } });
       closeModal(); await loadDrafts(b.id); BK.L = spreads(b); toast('Saved as a draft page'); go(draftIdx(d.id));
     };
   });
@@ -559,7 +560,7 @@ function moreModal(pid, cid) {
    <label class="field"><span>Story notes (edited prose)</span><textarea name="sum">${esc(c.sum || '')}</textarea></label>
    <label class="field"><span>原文 · exact words${locked ? ' (locked: comes from ' + esc(c.src) + ', edit that file to change it)' : ''}</span><textarea name="o" ${locked ? 'readonly' : ''}>${esc(c.o || '')}</textarea></label>
    <label class="field"><span>English translation</span><textarea name="en">${esc(c.en || '')}</textarea></label>
-   <div class="rbtns"><button class="btn amb" type="submit">Save changes</button></div></form>
+   ${window.TopicGuide ? TopicGuide.choices(TopicGuide.tagsFor(c)) : ''}<div class="rbtns"><button class="btn amb" type="submit">Save changes</button></div></form>
    <div class="kick" style="margin-top:24px">${esc(f.call)}'s real voice</div><p class="lead" style="font-size:14px">${recFor(c) ? 'This chapter already plays a real recording. You can replace it with another real recording.' : 'Attach a real recording of ' + esc(f.call) + ' telling this story (for example a WhatsApp voice note). It will be labelled as attached by the family.'}</p>
    <label class="btn" style="display:inline-block">Attach recording<input type="file" accept="audio/*,video/mp4" id="recUp" hidden></label>
    <div class="kick" style="margin-top:24px">A real photo</div><p class="lead" style="font-size:14px">Replace the drawn scene with a photo from the family album (kept in this browser).</p>
@@ -567,7 +568,7 @@ function moreModal(pid, cid) {
     $('#cf', el).onsubmit = e => {
       e.preventDefault(); const fd = new FormData(e.target), g = k => String(fd.get(k) || '').trim();
       const y = Number(g('y')); if (y) { c.y = y; c.today = false; }
-      c.title = g('title') || c.title; c.place = g('place'); c.sum = g('sum'); c.en = g('en'); if (!locked) c.o = g('o'); c.edited = true;
+      c.title = g('title') || c.title; c.place = g('place'); c.sum = g('sum'); c.en = g('en'); if (!locked) c.o = g('o'); c.edited = true; c.topicIds = fd.getAll('topicIds');
       save(); closeModal(); BK.L = spreads(b); go(chIdx(pid, cid)); draw(); toast('Chapter saved');
     };
     $('#recUp', el).onchange = async e => {
@@ -588,9 +589,9 @@ function editDraftModal(did) {
    <label class="field"><span>English translation</span><textarea name="en">${esc(d.en || '')}</textarea></label>
    <label class="field"><span>原文 · fix speech-recognition mistakes only (keep her words)</span><textarea name="original">${esc(d.original || '')}</textarea></label>
    <label class="field"><span>Scene</span><select name="scene">${SCENES.map(k => `<option value="${k}" ${d.scene === k ? 'selected' : ''}>${SCENE_LBL[k]}</option>`).join('')}</select></label>
-   <div class="rbtns"><button class="btn amb" type="submit">Save</button></div></form>`, el => {
+   ${window.TopicGuide ? TopicGuide.choices(d.topicIds) : ''}<div class="rbtns"><button class="btn amb" type="submit">Save</button></div></form>`, el => {
     $('#df', el).onsubmit = async e => {
-      e.preventDefault(); const fd = new FormData(e.target), body = Object.fromEntries(fd.entries()); body.y = Number(body.y) || null;
+      e.preventDefault(); const fd = new FormData(e.target), body = Object.fromEntries(fd.entries()); body.y = Number(body.y) || null; body.topicIds = fd.getAll('topicIds');
       await api('/api/drafts/' + did, { method: 'PUT', body }); await loadDrafts(b.id); closeModal(); BK.L = spreads(b); go(draftIdx(did)); draw(); toast('Draft updated');
     };
   });
@@ -710,6 +711,7 @@ $('#tBack').onclick = () => nav('#/shelf');
 $('#tElder').onclick = toggleElder;
 $('#tUser').onclick = usersModal;
 $('#tGear').onclick = settingsModal;
+if ($('#tDiscover')) $('#tDiscover').onclick = () => nav('#/discover/' + S.book);
 if ($('#tQuestions')) $('#tQuestions').onclick = () => nav('#/questions/' + S.book);
 if ($('#tTimeline')) $('#tTimeline').onclick = () => nav('#/timeline/' + S.book);
 $('#tLang').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.lang = b.dataset.l; save(); $$('#tLang button').forEach(x => x.classList.toggle('on', x === b)); if (document.body.classList.contains('v-book')) { const playing = Player.a && !Player.a.paused; if (!playing) draw(); else toast('Translation will switch when the recording stops'); } };
