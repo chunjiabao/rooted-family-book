@@ -126,6 +126,19 @@ async function api(req, res, url) {
   if (p === '/api/manifest' && req.method === 'GET') return send(res, 200, audioManifest());
   if (p === '/api/scripts' && req.method === 'GET') return send(res, 200, parseStories(STORIES_MD));
 
+  if (p === '/api/questions' && req.method === 'GET') {
+    const book = url.searchParams.get('book');
+    return send(res, 200, store.db.questions.filter(q => !book || q.book === book));
+  }
+  if (p === '/api/questions' && req.method === 'POST') {
+    const b = await readJSON(req);
+    const text = String(b.text || '').trim();
+    if (!b.book || !b.person || !text || text.length > 1000) return send(res, 400, { error: 'Choose a family member and enter a question of up to 1,000 characters.' });
+    const q = { id: store.id('q'), book: String(b.book), person: String(b.person), text, by: String(b.by || 'Family').slice(0, 100), status: 'pending', created: Date.now(), sample: false };
+    store.db.questions.push(q); store.save();
+    return send(res, 200, q);
+  }
+
   // ---- conversation
   if (p === '/api/chat' && req.method === 'POST') {
     const body = await readJSON(req);
@@ -171,7 +184,10 @@ async function api(req, res, url) {
   }
   if (p === '/api/sessions' && req.method === 'POST') {
     const b = await readJSON(req);
+    const question = b.question && store.db.questions.find(q => q.id === b.question);
+    if (b.question && (!question || question.book !== b.book || question.person !== b.person || question.status !== 'pending')) return send(res, 400, { error: 'This question is unavailable for this family member.' });
     const s = {
+      question: question?.id || null, questionText: question?.text || '', consent: null,
       id: store.id('s'), book: b.book, person: b.person, personName: b.personName || '', mode: ['continue', 'more'].includes(b.mode) ? b.mode : 'new',
       status: 'active', created: Date.now(), updated: Date.now(), messages: [], audio: [], memory: String(b.memory || '').slice(0, 4000), topic: b.topic || '', continues: b.continues || null,
     };
@@ -183,9 +199,16 @@ async function api(req, res, url) {
     const s = store.db.sessions.find(x => x.id === mm[1]);
     if (!s) return send(res, 404, { error: 'No such session' });
     if (req.method === 'GET') return send(res, 200, pub(s));
+    if (req.method === 'DELETE') {
+      if (store.db.drafts.some(d => d.session === s.id)) return send(res, 409, { error: 'Remove the saved story from the book first.' });
+      for (const a of s.audio || []) fs.rmSync(path.join(store.recDir, path.basename(a.file)), { force: true });
+      store.db.sessions = store.db.sessions.filter(x => x.id !== s.id); store.save();
+      return send(res, 200, { ok: true });
+    }
     if (req.method === 'PUT' || req.method === 'POST') {
       const b = await readJSON(req);
       for (const k of ['messages', 'status', 'memory', 'topic', 'mode', 'lang']) if (k in b) s[k] = b[k];
+      if (b.consent === true && !s.consent) s.consent = { agreed: true, at: Date.now() };
       s.updated = Date.now(); store.save();
       return send(res, 200, pub(s));
     }
@@ -219,7 +242,20 @@ async function api(req, res, url) {
   }
   if (p === '/api/drafts' && req.method === 'POST') {
     const b = await readJSON(req);
+    if (b.clientId) {
+      const saved = store.db.drafts.find(d => d.clientId === b.clientId && d.book === b.book && d.person === b.person);
+      if (saved) return send(res, 200, saved);
+    }
+    const session = b.session && store.db.sessions.find(x => x.id === b.session);
+    if (b.session && (!session || session.book !== b.book || session.person !== b.person || session.status === 'discarded')) return send(res, 400, { error: 'The recording session does not match this story.' });
+    const existing = session && store.db.drafts.find(d => d.session === session.id);
+    if (existing) return send(res, 200, existing);
+    const questionId = session?.question || b.question || null;
+    const question = questionId && store.db.questions.find(q => q.id === questionId);
+    if (questionId && (!question || question.book !== b.book || question.person !== b.person)) return send(res, 400, { error: 'The question does not match this story.' });
+    if (!String(b.original || '').trim()) return send(res, 400, { error: 'Add the storyteller’s words before saving.' });
     const d = {
+      clientId: String(b.clientId || '').slice(0, 100), question: questionId, questionText: question?.text || '',
       id: store.id('d'), book: b.book, person: b.person, status: 'draft', created: Date.now(), updated: Date.now(),
       title: b.title || 'Untitled story', y: b.y ? Number(b.y) || null : null, place: b.place || '', scene: b.scene || 'generic',
       original: b.original || '',          // her exact words, verbatim from the transcript, never AI-edited
@@ -239,12 +275,19 @@ async function api(req, res, url) {
     const d = store.db.drafts[i];
     if (req.method === 'PUT') {
       const b = await readJSON(req);
+      if (b.status && !['draft', 'published'].includes(b.status)) return send(res, 400, { error: 'Invalid story status.' });
+      const question = d.question && store.db.questions.find(q => q.id === d.question);
+      if (b.status === 'published' && question?.answerStory && question.answerStory !== d.id) return send(res, 409, { error: 'This question already has a published answer.' });
       for (const k of ['title', 'y', 'place', 'sum', 'en', 'ms', 'status', 'scene', 'original']) if (k in b) d[k] = b[k];
+      if (question && d.status === 'published') { question.status = 'answered'; question.answerStory = d.id; }
+      if (question && d.status === 'draft' && question.answerStory === d.id) { question.status = 'pending'; delete question.answerStory; }
       d.updated = Date.now(); store.save();
       return send(res, 200, d);
     }
     if (req.method === 'DELETE') {
       store.db.drafts.splice(i, 1);
+      const question = store.db.questions.find(q => q.answerStory === d.id);
+      if (question) { question.status = 'pending'; delete question.answerStory; }
       const s = d.session && store.db.sessions.find(x => x.id === d.session);
       if (s) { s.status = 'discarded'; }
       for (const a of d.audio || []) if (!store.db.drafts.some(o => o.audio?.some(x => x.file === a.file))) fs.rmSync(path.join(store.recDir, a.file), { force: true });

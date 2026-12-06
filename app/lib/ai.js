@@ -81,7 +81,7 @@ function langRule(l) {
   return CALL_LANGS[l] || '- The speech language for this call is Mandarin (华语).';
 }
 
-export function systemPrompt({ person, mode, memory, chapters, listener, callLang }) {
+export function systemPrompt({ person, mode, memory, chapters, listener, callLang, question }) {
   const known = (chapters || []).map(c => `- ${c.year || 'today'} · ${c.title}${c.place ? ' · ' + c.place : ''}: ${c.o || c.en || ''}`).join('\n');
   return `You are Rooted's listening companion: a warm, patient Malaysian friend on a voice call with ${personLine(person)}. Her grandchild ${listener || 'the family'} set up this call so her own stories can go into the family book in her own words.
 
@@ -104,6 +104,8 @@ ${mode === 'more'
     : mode === 'continue'
     ? `This call CONTINUES an unfinished earlier conversation. Concise memory of what she already said:\n${memory || '(none)'}\nPick up gently from where she stopped; do not make her repeat herself.`
     : `This is a NEW story session. Begin by asking, openly and warmly, what she feels like sharing today. Do not suggest a fixed topic list.`}
+
+${question ? `A relative would like to ask: "${question}". Offer this question gently in her language at the opening. She can skip it or choose another topic. Never assume its premise is true.` : ''}
 
 Stories already in her book (she has told these before; do not quiz her on them, but you may connect if she brings them up):
 ${known || '(none yet)'}`;
@@ -253,13 +255,14 @@ function clip(s, n = 14) {
   return last.length > n ? last.slice(-n) : last;
 }
 
-export function demoReply({ person, mode, messages = [], phase, memory }) {
+export function demoReply({ person, mode, messages = [], phase, memory, question }) {
   const name = person?.call || 'Ah Ma';
   const mine = messages.filter(m => m.role === 'me');
   const asked = messages.filter(m => m.role === 'ai').map(m => m.text);
   const last = mine[mine.length - 1]?.text || '';
   const zh = isZh(last) || (!last && isZh(person?.zh || '')) || /Mandarin|Hokkien|华语/.test(person?.lang || '');
   if (phase === 'greet' || !mine.length) {
+    if (question) return { reply: zh ? `${name}，家人想问你：「${question}」你想聊聊吗？也可以讲别的。` : `${name}, someone in the family would love to ask: ${question} Would you like to share? You can choose another story too.`, end: false };
     if (mode === 'more') return { reply: zh ? `${name}，这个故事你想再多讲一点吗？想到什么就讲什么。` : `${name}, would you like to tell me a bit more about this story? Anything that comes to mind.`, end: false };
     if (mode === 'continue' && !last) return { reply: zh ? `${name}，欢迎回来！我们继续上次的故事好吗？` : `Welcome back, ${name}! Shall we carry on from last time?`, end: false };
     if (mode === 'continue' && last) return { reply: zh ? `${name}，欢迎回来！上次你讲到「${clip(last, 16)}」，后来怎样了？` : `Welcome back, ${name}! Last time you were saying "${clip(last, 50)}". What happened after that?`, end: false };
