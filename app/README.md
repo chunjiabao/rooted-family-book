@@ -1,5 +1,17 @@
 # Rooted · 林家家史书 (the app)
 
+## Family questions and timeline
+
+The Node app now has **Questions** and **Timeline** in the top navigation. A question can be answered through the existing call or with a typed draft. Publishing marks the question answered and links back to the book. Removing that answer returns the question to pending. The shelf shows pending questions and recently published stories.
+
+The timeline combines the book's dated chapters with newly published stories. Unknown years stay undated. The Lim sample book includes two new fictional accounts, set during the invasion of Malaya and May 1969. Each is labelled as fictional dialogue, with separate historical context linked to the Australian War Memorial or The Star / R.AGE. No recording is supplied for these fictional accounts. Existing original scripts and recordings retain their provenance.
+
+Recording requires an explicit agreement before starting. Review allows transcript corrections while retaining the full original call transcript. Session saves and typed question answers support retries without duplicate drafts. Discarding an unsaved call deletes its session and recording files.
+
+Run `npm test` for the HTTP regression suite. It uses temporary data and a local test server. Run `npm run check` for the original preflight. Test real microphone capture, browser recognition, and your configured AI provider on the presentation device before the demo.
+
+Family/person edits still live in this browser. Questions, sessions, and drafts live on the Node server. Authentication, family access enforcement, and durable hosted storage remain future work. These additions target the Node app; the separate Claude Artifact shim needs equivalent question APIs and the new frontend assets before it can offer this flow.
+
 A laptop-first web app with a small Node server. It is the interactive family book from the brief: the bookshelf, the Lim family book (introduction, family tree, people, contents and numbered chapters), Ah Ma's **real `am1` recording** with her 原文, Elderly mode, a voice call with a **live microphone transcript** and AI replies, and saving the call as a **draft page** in Ah Ma's book.
 
 ## Quick start

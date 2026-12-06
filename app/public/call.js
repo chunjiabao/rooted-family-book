@@ -16,7 +16,7 @@
   async function startNew(bid, pid, opts = {}) {
     const b = R.bookById(bid), f = R.pById(b, pid);
     const about = opts.about;
-    const s = await api('/api/sessions', { method: 'POST', body: { book: bid, person: pid, personName: f.call, mode: about ? 'more' : 'new', topic: opts.topic || '', memory: about ? `"${about.title}" (${about.today ? 'today' : about.y || ''}${about.place ? ', ' + about.place : ''}). What she said then: ${about.o || about.en || ''}` : '' } });
+    const s = await api('/api/sessions', { method: 'POST', body: { book: bid, person: pid, personName: f.call, mode: about ? 'more' : 'new', topic: opts.topic || '', question: opts.question || null, memory: about ? `"${about.title}" (${about.today ? 'today' : about.y || ''}${about.place ? ', ' + about.place : ''}). What she said then: ${about.o || about.en || ''}` : '' } });
     C = null; R.S().activeCall = { id: s.id, name: f.call }; R.save();
     R.nav('#/call/' + s.id);
   }
@@ -53,10 +53,11 @@
       <div class="who2"><div class="p" id="pHer"><div class="portrait">${R.face(f)}</div><div class="nm">${esc(f.call)}<small>${esc(f.zh || '')}${C.s.mode === 'continue' ? ' · 继续上次的故事' : C.s.mode === 'more' ? ' · adding to a story' : ' · 新故事 new story'}</small></div></div>
         <div class="p" id="pAI"><div class="orb" id="orb"></div><div class="nm">Rooted<small>listening companion · computer voice</small></div></div></div>
       <div class="cstate" id="cstate"></div>
+      ${C.s.questionText ? `<div class="call-question"><p class="dim">A question from your family</p><p>${esc(C.s.questionText)}</p><small>You can skip this and share something else.</small></div>` : ''}
       <div id="warnBox"></div>
       <div class="tx" id="tx" aria-live="polite"></div>
-      ${C.phase === 'pre' || C.phase === 'paused' ? `<div class="startcall"><button class="btn amb" id="startBtn">${C.phase === 'paused' || C.s.messages.length > C.prevCount || (C.s.audio || []).length ? '🎙 Resume call · 继续' : C.s.mode === 'continue' ? '🎙 Start call · 继续上次的故事' : '🎙 Start call · 开始'}</button>
-         <p class="dim" style="font-size:14px;max-width:560px;margin:10px auto 0">Starting the call turns on the microphone and records ${esc(f.call)}'s voice for this family book only. You can stop at any time; nothing is published without the family choosing to.</p></div>` : ''}
+      ${C.phase === 'pre' || C.phase === 'paused' ? `<div class="startcall">${!C.s.consent ? '<label class="consent-choice"><input type="checkbox" id="recordConsent"> I agree to record and save this conversation. I can stop, review, or discard it.</label>' : ''}<button class="btn amb" id="startBtn">${C.phase === 'paused' || C.s.messages.length > C.prevCount || (C.s.audio || []).length ? '🎙 Resume call · 继续' : C.s.mode === 'continue' ? '🎙 Start call · 继续上次的故事' : '🎙 Start call · 开始'}</button>
+         <p class="dim" style="font-size:14px;max-width:560px;margin:10px auto 0">Starting the call turns on the microphone and saves ${esc(f.call)}'s recording on this app’s server. Browser speech recognition may use an online speech service. AI replies use the configured provider. You can stop at any time; nothing is published without the family choosing to.</p></div>` : ''}
       <div class="typebox" id="typebox" ${C.typeOpen ? '' : 'hidden'}><input id="typeIn" placeholder="${isZh(f.zh) ? '打字也可以 · Type here instead' : 'Type here instead'}" aria-label="Type a reply"><button class="btn amb" id="typeSend">Send</button></div>
       <div class="ctrls">
         <button class="cb mic ${C.muted ? 'off' : ''} lvl" id="micBtn" ${live ? '' : 'disabled'} aria-label="Microphone"><span class="c" id="micIcon">${C.muted ? '🔇' : '🎙'}</span><span id="micLab">${C.muted ? 'Mic off · 已静音' : 'Mic on'}</span></button>
@@ -99,7 +100,7 @@
     $('#pHer') && $('#pHer').classList.toggle('talk', C.phase === 'live' && !C.speaking && !C.busy && !!(C.interim || C.buffer));
     const mbh = $('#micBtn'); if (mbh && HOST) mbh.classList.toggle('on', !!C.waitTap);
     const rb = $('#recbar'), rt = $('#recTxt');
-    if (rb) { const rec = !!(C.phase === 'live' && ((C.rec && C.rec.state === 'recording') || C.hostListening)); rb.classList.toggle('rec', rec); rt.textContent = C.rehearsal ? 'Rehearsal · not recording' : rec ? `Recording ${f.call}'s voice · 正在录音 · private to this family book` : C.phase === 'live' && C.hostMode ? 'Live transcript only · this link version cannot record audio' : C.phase === 'live' && C.recFailed ? 'Not recording audio (microphone unavailable) · transcript only' : C.phase === 'live' ? 'Recording paused · mic off' : 'Not recording'; }
+    if (rb) { const rec = !!(C.phase === 'live' && ((C.rec && C.rec.state === 'recording') || C.hostListening)); rb.classList.toggle('rec', rec); rt.textContent = C.rehearsal ? 'Rehearsal · not recording' : rec ? `Recording ${f.call}'s voice · 正在录音 · saved on this app’s server` : C.phase === 'live' && C.hostMode ? 'Live transcript only · this link version cannot record audio' : C.phase === 'live' && C.recFailed ? 'Not recording audio (microphone unavailable) · transcript only' : C.phase === 'live' ? 'Recording paused · mic off' : 'Not recording'; }
     const mb = $('#micBtn'); if (mb) { mb.classList.toggle('off', C.muted); $('#micIcon').textContent = C.muted ? '🔇' : '🎙'; $('#micLab').textContent = C.speaking ? 'Cut in' : HOST && C.hostListening ? 'Done' : HOST && C.waitTap ? 'Tap to answer' : C.muted ? 'Mic off · 已静音' : (C.recFailed && C.srBlocked) ? 'No mic · type below' : 'Mic on'; }
   }
   function drawWarn() { const w = $('#warnBox'); if (!w) return; w.innerHTML = C.warn ? `<div class="warn">${C.warn}</div>` : ''; const rt = $('#retryMic'); if (rt) rt.onclick = () => { C.warn = ''; C.srBlocked = false; drawWarn(); retryMic(); }; const ra = $('#retryAI'); if (ra) ra.onclick = () => { C.warn = ''; drawWarn(); turn(); }; }
@@ -117,12 +118,20 @@
 
   /* ---------------------------------------------------------------- microphone + recording */
   async function startCall() {
+    if (!C.s.consent) {
+      if (!$('#recordConsent')?.checked) { R.toast('Please agree before starting the recording.'); $('#recordConsent')?.focus(); return; }
+      try {
+        const session = await api('/api/sessions/' + C.s.id, { method: 'PUT', body: { consent: true } });
+        C.s.consent = session.consent;
+      } catch (error) { R.toast('Agreement could not be saved. ' + error.message); return; }
+    }
     C.phase = 'live'; C.s.status = 'active'; setActive(true); render();
     await openMic();
     if (!C.greeted && (C.s.messages.length === C.prevCount)) { C.greeted = true; await turn('greet'); }
     else { C.greeted = true; srStart(); }
   }
   async function openMic() {
+    if (!C.s.consent) { micDenied('Please return to the call and agree before recording.'); return; }
     if (HOST) { C.recFailed = true; C.hostMode = true; if (!HOST.dict) { C.srBlocked = true; C.typeOpen = true; } drawState(); return; }
     if (!navigator.mediaDevices?.getUserMedia) { micDenied('This browser cannot use the microphone here. Open the app at http://localhost in Chrome or Edge.'); return; }
     try {
@@ -244,7 +253,7 @@
     let r;
     try {
       r = await api('/api/chat', { method: 'POST', body: {
-        phase, mode: C.s.mode, memory: C.s.memory || '', listener: R.U().name,
+        phase, mode: C.s.mode, memory: C.s.memory || '', question: C.s.questionText || '', listener: R.U().name,
         person: { call: f.call, name: f.name, zh: f.zh, born: f.born, place: f.id === 'sample' ? 'Ipoh, Perak (now Cheras, Kuala Lumpur)' : f.place, lang: f.lang },
         chapters: R.chOf(f).slice(0, 12).map(c => ({ year: c.today ? 'today' : c.y, title: c.title, place: c.place, o: c.o })),
         messages: C.s.messages.map(m => ({ role: m.role, text: m.text })),
@@ -368,10 +377,10 @@
     const elder = R.S().elder;
     el.innerHTML = `<div class="review"><div class="kick">Call ended · ${esc(f.call)}</div><h1>${elder ? '要存进你的书吗？' : 'Review and save'}</h1>
       <p class="lead">${elder ? 'Save this as a draft page in your book? 存成草稿，家人可以再看看。' : `Listen back, check the transcript, then save it as a <b>draft</b> page in ${esc(f.call)}'s chapters. Her recording and exact words stay together; the title and notes are suggestions you can edit.`}</p>
-      <div class="rbtns"><button class="btn amb" id="saveD" style="font-size:${elder ? 22 : 16}px">💾 Save as a draft page in ${esc(f.call)}'s book</button><button class="btn" id="keepT">🎙 Keep talking</button><button class="btn ghost" id="discardS">Discard</button></div>
+      <p id="reviewError" role="alert"></p><div class="rbtns"><button class="btn amb" id="saveD" style="font-size:${elder ? 22 : 16}px">💾 Save as a draft page in ${esc(f.call)}'s book</button><button class="btn" id="keepT">🎙 Keep talking</button><button class="btn ghost" id="discardS">Discard</button></div>
       <div class="rgrid">
         <div class="card"><div class="lab">🎙 Recording</div>${(s.audio || []).length ? s.audio.map((a, k) => `<audio controls preload="metadata" src="${esc(a.url)}" aria-label="Recording part ${k + 1}"></audio>`).join('') : `<p class="dim">${rehearsal ? 'Rehearsal or typed call: no recording.' : 'No audio was recorded in this call.'}</p>`}
-          <div class="lab" style="margin-top:16px">原文 · ${esc(f.call)}'s exact words (live transcript)</div><div class="zh" style="font-size:19px;line-height:1.7;white-space:pre-wrap">${esc(original || '—')}</div>
+          <div class="lab" style="margin-top:16px">原文 · ${esc(f.call)}'s exact words (live transcript)</div><label class="field"><span>Correct recognition mistakes while keeping their meaning</span><textarea id="reviewOriginal" class="zh" rows="5">${esc(original)}</textarea></label>
           <details style="margin-top:12px"><summary class="dim" style="cursor:pointer">Full transcript with both speakers</summary>${s.messages.map(m => `<div class="tline ${m.role}" style="color:var(--ink)"><b style="color:${m.role === 'me' ? 'var(--amb)' : '#9fb3d9'}">${m.role === 'me' ? esc(f.call) : 'Rooted'}</b>${esc(m.text)}</div>`).join('')}</details></div>
         <div class="card"><div class="lab" id="sugLab">Suggested details · loading…</div>
           <label class="field"><span>Title</span><input id="dTitle"></label>
@@ -381,17 +390,19 @@
           <input type="hidden" id="dMs"></div>
       </div></div>`;
     $('#keepT').onclick = async () => { await api('/api/sessions/' + sid, { method: 'PUT', body: { status: 'active' } }); R.S().activeCall = { id: sid, name: f.call }; R.save(); C = null; R.nav('#/call/' + sid); };
-    $('#discardS').onclick = e => R.confirm2(e.target, 'Tap again to discard this call', async () => { await api('/api/sessions/' + sid, { method: 'PUT', body: { status: 'discarded' } }); R.S().activeCall = null; R.save(); C = null; R.toast('Call discarded'); R.nav(`#/book/${b.id}/${R.spreads(b).findIndex(x => x.k === 'person' && x.pid === f.id)}`); });
+    $('#discardS').onclick = e => R.confirm2(e.target, 'Tap again to discard this call', async () => { try { await api('/api/sessions/' + sid, { method: 'DELETE' }); } catch (error) { $('#reviewError').textContent = error.message; return; } R.S().activeCall = null; R.save(); C = null; R.toast('Call discarded'); R.nav(`#/book/${b.id}/${R.spreads(b).findIndex(x => x.k === 'person' && x.pid === f.id)}`); });
     $('#saveD').onclick = async () => {
       const btn = $('#saveD'); btn.disabled = true; btn.textContent = 'Saving…';
-      const d = await api('/api/drafts', { method: 'POST', body: {
-        book: b.id, person: f.id, session: sid, title: $('#dTitle').value.trim() || `A new story from ${f.call}`, y: $('#dYear').value.trim(), place: $('#dPlace').value.trim(),
-        sum: $('#dSum').value.trim(), en: $('#dEn').value.trim(), ms: $('#dMs').value.trim(), original, transcript: s.messages, aiSource: R.APP._sugSource || '',
-        origin: rehearsal ? (her.every(m => m.rehearsal) ? 'rehearsal' : 'typed') : 'call', by: R.U().name, scene: sceneFor(original),
-      } });
-      R.S().activeCall = null; R.save(); C = null;
-      await R.loadDrafts(b.id);
-      savedPanel({ ...s, status: 'saved', draft: d.id }, b, f);
+      try {
+        const d = await api('/api/drafts', { method: 'POST', body: {
+          book: b.id, person: f.id, session: sid, title: $('#dTitle').value.trim() || `A new story from ${f.call}`, y: $('#dYear').value.trim(), place: $('#dPlace').value.trim(),
+          sum: $('#dSum').value.trim(), en: $('#dEn').value.trim(), ms: $('#dMs').value.trim(), original: $('#reviewOriginal').value.trim(), transcript: s.messages, aiSource: R.APP._sugSource || '',
+          origin: rehearsal ? (her.every(m => m.rehearsal) ? 'rehearsal' : 'typed') : 'call', by: R.U().name, scene: sceneFor(original),
+        } });
+        R.S().activeCall = null; R.save(); C = null;
+        await R.loadDrafts(b.id);
+        savedPanel({ ...s, status: 'saved', draft: d.id }, b, f);
+      } catch (error) { $('#reviewError').textContent = 'Your call is kept. ' + error.message + ' Try saving again.'; btn.disabled = false; btn.textContent = 'Try saving again'; }
     };
     // AI-suggested title/summary/translation, kept separate from her words
     const sug = await api('/api/suggest', { method: 'POST', body: { person: { call: f.call, name: f.name, zh: f.zh, born: f.born, place: f.place, lang: f.lang }, transcript: s.messages, memory: s.seeded ? s.memory : '' } }).catch(() => ({}));

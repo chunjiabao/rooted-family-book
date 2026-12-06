@@ -212,6 +212,11 @@ async function route(method, url, bodyText) {
   if ((m = p.match(/^\/api\/sessions\/([\w-]+)\/finalize$/))) return J(DB.sessions.find(x => x.id === m[1]) || {});
   if ((m = p.match(/^\/api\/sessions\/([\w-]+)$/))) {
     const s = DB.sessions.find(x => x.id === m[1]); if (!s) return J({ error: 'No such session' }, 404);
+    if (method === 'DELETE') {
+      if (DB.drafts.some(d => d.session === s.id)) return J({ error: 'Remove the saved story from the book first.' }, 409);
+      DB.sessions = DB.sessions.filter(x => x.id !== s.id); save(); return J({ ok: true });
+    }
+    if (body.consent === true && !s.consent) s.consent = { agreed: true, at: Date.now() };
     if (method !== 'GET') { for (const k of ['messages', 'status', 'memory', 'topic', 'mode', 'lang']) if (k in body) s[k] = body[k]; s.updated = Date.now(); save(); }
     return J(s);
   }
