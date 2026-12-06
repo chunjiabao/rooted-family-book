@@ -1,0 +1,422 @@
+/* Rooted · voice call: live microphone transcript, AI companion replies, recording, review, save draft. */
+'use strict';
+(function () {
+  const R = window.Rooted, { $, $$, esc, api } = R;
+  const HOST = window.RootedHost || null; // set when running as a claude.ai artifact (Claude dictation + Claude voice, no raw mic)
+  const SR = HOST ? null : (window.SpeechRecognition || window.webkitSpeechRecognition);
+  const LANGS = [['zh-CN', '华语'], ['en-MY', 'English'], ['ms-MY', 'Melayu'], ['zh-HK', '粤语'], ['zh-TW', '台语/闽南 (beta)']];
+  let C = null; // current call
+
+  const isZh = s => /[㐀-鿿]/.test(s || '');
+  const now = () => Date.now();
+  function person() { const b = R.bookById(C.s.book); return b && R.pById(b, C.s.person); }
+  function setActive(on) { const S = R.S(); S.activeCall = on ? { id: C.s.id, name: C.s.personName } : null; R.save(); }
+
+  /* ---------------------------------------------------------------- start */
+  async function startNew(bid, pid, opts = {}) {
+    const b = R.bookById(bid), f = R.pById(b, pid);
+    const about = opts.about;
+    const s = await api('/api/sessions', { method: 'POST', body: { book: bid, person: pid, personName: f.call, mode: about ? 'more' : 'new', topic: opts.topic || '', memory: about ? `"${about.title}" (${about.today ? 'today' : about.y || ''}${about.place ? ', ' + about.place : ''}). What she said then: ${about.o || about.en || ''}` : '' } });
+    C = null; R.S().activeCall = { id: s.id, name: f.call }; R.save();
+    R.nav('#/call/' + s.id);
+  }
+  async function startContinue(bid, pid) {
+    const ss = await api(`/api/sessions?book=${encodeURIComponent(bid)}&person=${encodeURIComponent(pid)}`);
+    const last = ss.find(s => s.status === 'unfinished' || s.status === 'active');
+    if (!last) { R.toast('Nothing unfinished yet. Starting a new story.'); return startNew(bid, pid); }
+    const her = last.messages.filter(m => m.role === 'me').map(m => m.text).join(' ');
+    await api('/api/sessions/' + last.id, { method: 'PUT', body: { status: 'active', mode: 'continue', memory: last.memory || ('Earlier in this conversation she said: ' + her) } });
+    C = null; R.S().activeCall = { id: last.id, name: last.personName }; R.save();
+    R.nav('#/call/' + last.id);
+  }
+
+  /* ---------------------------------------------------------------- open (render) */
+  async function open(sid) {
+    R.setView('call');
+    if (!C || C.s.id !== sid) {
+      let s;
+      try { s = await api('/api/sessions/' + sid); } catch { R.toast('That call could not be found'); return R.nav('#/shelf'); }
+      if (s.status === 'saved' || s.status === 'discarded') { R.S().activeCall = null; R.save(); return R.nav('#/review/' + sid); }
+      C = { s, phase: 'pre', prevCount: s.messages.length, buffer: '', interim: '', muted: false, speaking: false, busy: false, voiceOn: true, typeOpen: HOST ? !HOST.dict : !SR, lang: guessLang(s), upq: Promise.resolve(), seg: (s.audio || []).length, rehearsal: false, warn: '', srBlocked: false, greeted: false };
+    }
+    if (C.phase === 'live') { /* came back to a live call */ }
+    render();
+  }
+  function guessLang(s) { const f = (() => { const b = R.bookById(s.book); return b && R.pById(b, s.person); })(); const l = (f && f.lang) || ''; return /Mandarin|Hokkien|华|Chinese/i.test(l) ? 'zh-CN' : /Cantonese|广东/i.test(l) ? 'zh-HK' : /Malay|Melayu/i.test(l) && !/English/i.test(l) ? 'ms-MY' : /English|Manglish/i.test(l) ? 'en-MY' : 'zh-CN'; }
+
+  function render() {
+    const f = person(), cfg = R.APP.config || {}, live = C.phase === 'live';
+    const elder = R.S().elder;
+    $('#vCall').innerHTML = `<div class="call">
+      <div class="recbar ${live && !C.muted && C.rec ? 'rec' : ''}" id="recbar"><span class="dot"></span><span id="recTxt"></span></div>
+      ${C.rehearsal ? '<div class="warn" style="text-align:center;background:#3a2c12;border-color:#d9a35b;color:#ffe3b0"><b>REHEARSAL</b> · scripted lines are being typed in for a dry run. This is not ' + esc(f.call) + ' speaking live, and nothing is recorded.</div>' : ''}
+      <div class="who2"><div class="p" id="pHer"><div class="portrait">${R.face(f)}</div><div class="nm">${esc(f.call)}<small>${esc(f.zh || '')}${C.s.mode === 'continue' ? ' · 继续上次的故事' : C.s.mode === 'more' ? ' · adding to a story' : ' · 新故事 new story'}</small></div></div>
+        <div class="p" id="pAI"><div class="orb" id="orb"></div><div class="nm">Rooted<small>listening companion · computer voice</small></div></div></div>
+      <div class="cstate" id="cstate"></div>
+      <div id="warnBox"></div>
+      <div class="tx" id="tx" aria-live="polite"></div>
+      ${C.phase === 'pre' || C.phase === 'paused' ? `<div class="startcall"><button class="btn amb" id="startBtn">${C.phase === 'paused' || C.s.messages.length > C.prevCount || (C.s.audio || []).length ? '🎙 Resume call · 继续' : C.s.mode === 'continue' ? '🎙 Start call · 继续上次的故事' : '🎙 Start call · 开始'}</button>
+         <p class="dim" style="font-size:14px;max-width:560px;margin:10px auto 0">Starting the call turns on the microphone and records ${esc(f.call)}'s voice for this family book only. You can stop at any time; nothing is published without the family choosing to.</p></div>` : ''}
+      <div class="typebox" id="typebox" ${C.typeOpen ? '' : 'hidden'}><input id="typeIn" placeholder="${isZh(f.zh) ? '打字也可以 · Type here instead' : 'Type here instead'}" aria-label="Type a reply"><button class="btn amb" id="typeSend">Send</button></div>
+      <div class="ctrls">
+        <button class="cb mic ${C.muted ? 'off' : ''} lvl" id="micBtn" ${live ? '' : 'disabled'} aria-label="Microphone"><span class="c" id="micIcon">${C.muted ? '🔇' : '🎙'}</span><span id="micLab">${C.muted ? 'Mic off · 已静音' : 'Mic on'}</span></button>
+        <button class="cb end" id="endBtn" aria-label="End call"><span class="c">End</span><span>${live ? 'End call · 结束' : 'Close'}</span></button>
+        ${elder ? '' : `<button class="cb ${C.typeOpen ? 'on' : ''}" id="typeBtn"><span class="c">⌨</span><span>Type</span></button>
+        <button class="cb ${C.voiceOn ? 'on' : ''}" id="voiceBtn"><span class="c">${C.voiceOn ? '🔊' : '🔈'}</span><span>Voice ${C.voiceOn ? 'on' : 'off'}</span></button>`}
+      </div>
+      <div class="src">${cfg.live ? `Replies: <b>${esc(cfg.provider === 'anthropic' ? 'Claude' : cfg.provider)}</b>${cfg.linkVersion ? '' : ' (' + esc(cfg.model) + ')'}, live.` : `<span class="demo"><b>DEMO MODE</b>: ${cfg.linkVersion ? 'Claude is not available in this view' : 'no AI key on the server'}, so replies are simple scripted lines, not an AI service.</span>`}
+        Live transcript: ${HOST ? (HOST.dict ? 'Claude dictation (tap the mic each turn)' : '<span class="demo">dictation not available here (needs Chrome or the Claude desktop app); typing works</span>') : SR ? 'browser speech recognition' : '<span class="demo">not available in this browser (use Chrome or Edge); typing works</span>'}
+        <select ${HOST ? 'hidden' : ''} id="langSel" aria-label="Speech language" style="background:#0f0c09;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:2px 6px;margin-left:4px">${LANGS.map(l => `<option value="${l[0]}" ${C.lang === l[0] ? 'selected' : ''}>${l[1]}</option>`).join('')}</select>
+        · Rooted's voice is a computer voice, never ${esc(f.call)}'s.
+        ${elder ? '' : ` · <button class="lnk" id="rehBtn" style="background:none;border:0;color:var(--amb);text-decoration:underline;padding:0">Mic failed? Rehearsal script</button>`}</div>
+    </div>`;
+    $('#startBtn') && ($('#startBtn').onclick = startCall);
+    $('#endBtn').onclick = () => (C.phase === 'live' ? hangup() : leave());
+    $('#micBtn').onclick = micTap;
+    $('#typeBtn') && ($('#typeBtn').onclick = () => { C.typeOpen = !C.typeOpen; $('#typebox').hidden = !C.typeOpen; $('#typeBtn').classList.toggle('on', C.typeOpen); if (C.typeOpen) $('#typeIn').focus(); });
+    $('#voiceBtn') && ($('#voiceBtn').onclick = () => { C.voiceOn = !C.voiceOn; if (!C.voiceOn) stopSpeech(); render(); });
+    $('#typeSend').onclick = sendTyped;
+    $('#typeIn').onkeydown = e => { if (e.key === 'Enter') sendTyped(); };
+    $('#langSel').onchange = e => { C.lang = e.target.value; srStop(); srStart(); };
+    $('#rehBtn') && ($('#rehBtn').onclick = rehearse);
+    drawTx(); drawState(); drawWarn();
+  }
+  function drawState() {
+    const el = $('#cstate'); if (!el) return;
+    const f = person();
+    let t = '', sub = '';
+    if (C.phase === 'pre') { t = 'Ready when you are'; sub = 'Press Start call, then just talk. Pauses are fine.'; }
+    else if (C.phase === 'paused') { t = 'Call paused'; sub = 'Everything said so far is kept.'; }
+    else if (C.busy) { t = 'Rooted is thinking…'; }
+    else if (C.speaking) { t = 'Rooted is speaking'; sub = 'Tap the mic to cut in'; }
+    else if (C.muted) { t = 'Mic is off · 麦克风关了'; sub = 'Tap the mic to talk again'; }
+    else if (HOST && C.hostListening) { t = `Listening to ${f.call}… · 我在听`; sub = 'A pause ends your turn, or tap the mic when done'; }
+    else if (HOST && C.waitTap) { t = 'Tap the mic to answer · 点一下麦克风再讲'; sub = 'The browser needs a tap each time before the mic opens'; }
+    else { t = `Listening to ${f.call}… · 我在听`; sub = C.srBlocked ? 'Speech recognition is unavailable, please type' : 'Take your time. A pause ends your turn.'; }
+    el.innerHTML = esc(t) + (sub ? `<small>${esc(sub)}</small>` : '');
+    $('#orb') && $('#orb').classList.toggle('think', !!C.busy);
+    $('#pAI') && $('#pAI').classList.toggle('talk', !!C.speaking);
+    $('#pHer') && $('#pHer').classList.toggle('talk', C.phase === 'live' && !C.speaking && !C.busy && !!(C.interim || C.buffer));
+    const mbh = $('#micBtn'); if (mbh && HOST) mbh.classList.toggle('on', !!C.waitTap);
+    const rb = $('#recbar'), rt = $('#recTxt');
+    if (rb) { const rec = !!(C.phase === 'live' && ((C.rec && C.rec.state === 'recording') || C.hostListening)); rb.classList.toggle('rec', rec); rt.textContent = C.rehearsal ? 'Rehearsal · not recording' : rec ? `Recording ${f.call}'s voice · 正在录音 · private to this family book` : C.phase === 'live' && C.hostMode ? 'Live transcript only · this link version cannot record audio' : C.phase === 'live' && C.recFailed ? 'Not recording audio (microphone unavailable) · transcript only' : C.phase === 'live' ? 'Recording paused · mic off' : 'Not recording'; }
+    const mb = $('#micBtn'); if (mb) { mb.classList.toggle('off', C.muted); $('#micIcon').textContent = C.muted ? '🔇' : '🎙'; $('#micLab').textContent = C.speaking ? 'Cut in' : HOST && C.hostListening ? 'Done' : HOST && C.waitTap ? 'Tap to answer' : C.muted ? 'Mic off · 已静音' : (C.recFailed && C.srBlocked) ? 'No mic · type below' : 'Mic on'; }
+  }
+  function drawWarn() { const w = $('#warnBox'); if (!w) return; w.innerHTML = C.warn ? `<div class="warn">${C.warn}</div>` : ''; const rt = $('#retryMic'); if (rt) rt.onclick = () => { C.warn = ''; C.srBlocked = false; drawWarn(); retryMic(); }; const ra = $('#retryAI'); if (ra) ra.onclick = () => { C.warn = ''; drawWarn(); turn(); }; }
+  function drawTx() {
+    const el = $('#tx'); if (!el) return;
+    const f = person(), msgs = C.s.messages;
+    const line = (m, k) => `<div class="ln ${m.role} ${k < C.prevCount ? 'old' : ''}"><span class="sp">${m.role === 'me' ? esc(f.call) + (m.typed ? ' · typed' : m.rehearsal ? ' · rehearsal' : '') : 'Rooted' + (m.source === 'demo' ? ' · demo' : '')}</span><span class="t">${esc(m.text)}</span></div>`;
+    let html = '';
+    msgs.forEach((m, k) => { if (k === 0 && C.prevCount > 0) html += `<div class="div">上次 · Last time${C.s.seeded ? ' (3 days ago)' : ''}</div>`; if (k === C.prevCount && C.prevCount > 0) html += `<div class="div">今天 · Today</div>`; html += line(m, k); });
+    if (C.phase === 'live' && (C.buffer || C.interim)) html += `<div class="ln me live"><span class="sp">${esc(f.call)} · speaking</span><span class="t">${esc(C.buffer + C.interim)}</span></div>`;
+    if (!msgs.length && !(C.buffer || C.interim)) html = `<p class="dim" style="text-align:center;margin-top:30px">The transcript will appear here, word by word, as ${esc(f.call)} speaks.</p>`;
+    el.innerHTML = html; el.scrollTop = el.scrollHeight;
+  }
+  async function persist() { try { await api('/api/sessions/' + C.s.id, { method: 'PUT', body: { messages: C.s.messages, status: C.s.status, lang: C.lang } }); } catch (e) { console.warn('persist failed', e); } }
+
+  /* ---------------------------------------------------------------- microphone + recording */
+  async function startCall() {
+    C.phase = 'live'; C.s.status = 'active'; setActive(true); render();
+    await openMic();
+    if (!C.greeted && (C.s.messages.length === C.prevCount)) { C.greeted = true; await turn('greet'); }
+    else { C.greeted = true; srStart(); }
+  }
+  async function openMic() {
+    if (HOST) { C.recFailed = true; C.hostMode = true; if (!HOST.dict) { C.srBlocked = true; C.typeOpen = true; } drawState(); return; }
+    if (!navigator.mediaDevices?.getUserMedia) { micDenied('This browser cannot use the microphone here. Open the app at http://localhost in Chrome or Edge.'); return; }
+    try {
+      C.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    } catch (e) {
+      return micDenied(e.name === 'NotAllowedError' ? 'Microphone permission was denied.' : 'Microphone could not start (' + esc(e.name || e.message) + ').');
+    }
+    try {
+      const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'].find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
+      const rec = new MediaRecorder(C.stream, mime ? { mimeType: mime, audioBitsPerSecond: 48000 } : undefined);
+      const ext = /mp4/.test(rec.mimeType) ? 'm4a' : /ogg/.test(rec.mimeType) ? 'ogg' : 'webm';
+      const seg = C.seg++;
+      rec.ondataavailable = ev => {
+        if (!ev.data || !ev.data.size) return;
+        const blob = ev.data, sid = C.s.id;
+        C.upq = C.upq.then(() => fetch(`/api/sessions/${sid}/audio?seg=${seg}&ext=${ext}`, { method: 'POST', body: blob }).then(r => r.json()).then(j => { if (C && C.s.id === sid && !C.s.audio.some(a => a.file === j.file)) C.s.audio.push({ file: j.file, url: '/recordings/' + j.file, seg }); }).catch(err => console.warn('chunk upload failed', err)));
+      };
+      rec.start(2000); C.rec = rec; C.recFailed = false;
+    } catch (e) { console.warn('recorder', e); C.recFailed = true; }
+    meter();
+    drawState();
+  }
+  function micDenied(msg) {
+    C.recFailed = true; C.srBlocked = true; C.typeOpen = true;
+    C.warn = `${msg} <button class="btn sm" id="retryMic">Try again</button> &nbsp;You can also type below, or the presenter can use the rehearsal script.`;
+    render();
+  }
+  async function retryMic() { await openMic(); if (C.stream) { C.srBlocked = false; srStart(); } drawState(); }
+  function meter() {
+    try {
+      const ac = new (window.AudioContext || window.webkitAudioContext)(), an = ac.createAnalyser(); an.fftSize = 512;
+      ac.createMediaStreamSource(C.stream).connect(an); C.ac = ac;
+      const buf = new Uint8Array(an.fftSize);
+      const tick = () => { if (!C || !C.ac) return; an.getByteTimeDomainData(buf); let m = 0; for (const v of buf) m = Math.max(m, Math.abs(v - 128)); const mb = $('#micBtn'); if (mb) mb.style.setProperty('--lv', C.muted || C.speaking ? 0 : Math.min(1, m / 50).toFixed(2)); C.raf = requestAnimationFrame(tick); };
+      tick();
+    } catch {}
+  }
+  function closeMic() {
+    try { C.rec && C.rec.state !== 'inactive' && C.rec.stop(); } catch {}
+    C.rec = null;
+    try { C.stream && C.stream.getTracks().forEach(t => t.stop()); } catch {}
+    C.stream = null;
+    try { C.ac && C.ac.close(); } catch {}
+    C.ac = null; cancelAnimationFrame(C.raf);
+  }
+
+  /* ---------------------------------------------------------------- live speech recognition */
+  function srStart() {
+    if (HOST) { C.waitTap = !!HOST.dict && C.phase === 'live' && !C.speaking && !C.busy && !C.hostListening; drawState(); return; }
+    if (!SR || C.srBlocked || C.phase !== 'live' || C.muted || C.speaking || C.busy || C.sr || C.rehearsal) return;
+    const r = new SR(); r.lang = C.lang; r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
+    r.onresult = ev => {
+      let interim = '';
+      for (let i = ev.resultIndex; i < ev.results.length; i++) { const res = ev.results[i]; if (res.isFinal) C.buffer += res[0].transcript; else interim += res[0].transcript; }
+      C.interim = interim; drawTx(); drawState(); armTimer();
+    };
+    r.onerror = ev => {
+      if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') { C.srBlocked = true; C.typeOpen = true; C.warn = 'Speech recognition was blocked by the browser. <button class="btn sm" id="retryMic">Try again</button> &nbsp;You can type below meanwhile.'; render(); }
+      else if (ev.error === 'network') { C.warn = 'Live transcription needs an internet connection (Chrome sends the audio to its speech service). Retrying… You can type below.'; C.typeOpen = true; drawWarn(); $('#typebox').hidden = false; }
+      else if (ev.error === 'language-not-supported') { C.warn = 'This browser cannot transcribe ' + esc(C.lang) + '. Pick another language below.'; drawWarn(); }
+    };
+    r.onend = () => { if (C.sr === r) C.sr = null; if (C.phase === 'live' && !C.muted && !C.speaking && !C.busy && !C.srBlocked) setTimeout(srStart, 200); };
+    C.sr = r;
+    try { r.start(); } catch { C.sr = null; }
+  }
+  function srStop() {
+    if (HOST && C && C.hostListening) { C.hostListening = false; C.ignoreDict = true; HOST.dict.stop().catch(() => {}); }
+    const r = C && C.sr; if (!r) return; C.sr = null; r.onresult = null; r.onend = null; r.onerror = null; try { r.abort(); } catch {} }
+  function hostListen() { // must run straight from the click: nothing awaited before d.start()
+    const d = HOST.dict; if (!d) return;
+    if (!C.dictHooked) {
+      C.dictHooked = true;
+      d.onPartial(({ text }) => { if (!C || !C.hostListening) return; C.interim = text; drawTx(); drawState(); armTimer(); });
+      d.onFinal(({ text }) => { if (!C || !C.hostListening) return; C.buffer += (C.buffer && !isZh(text) ? ' ' : '') + text; C.interim = ''; drawTx(); drawState(); armTimer(); });
+      d.onState(({ state, reason }) => { if (!C) return; if (state === 'idle' && C.hostListening) { C.hostListening = false; if ((C.buffer + C.interim).trim()) commit(); else { C.waitTap = true; drawState(); } } });
+    }
+    C.ignoreDict = false; C.hostListening = true; C.waitTap = false; C.buffer = ''; C.interim = '';
+    d.start().catch(e => { C.hostListening = false; const code = e && e.code; if (code === 'not_granted') { HOST.dict = null; C.srBlocked = true; C.typeOpen = true; C.warn = 'Dictation was not allowed, so please type below. (It will not ask again.)'; render(); } else { C.waitTap = true; C.warn = 'The microphone did not start (' + esc(code || e.message || 'error') + '). Tap the mic to try again, or type below.'; drawWarn(); drawState(); } });
+    drawState();
+  }
+  function armTimer() {
+    clearTimeout(C.timer);
+    if (!(C.buffer + C.interim).trim()) return;
+    C.timer = setTimeout(commit, R.S().elder ? 2600 : 1900);
+  }
+  function commit() {
+    const text = (C.buffer + C.interim).trim(); C.buffer = ''; C.interim = '';
+    if (!text) return;
+    srStop();
+    C.s.messages.push({ role: 'me', text, t: now() });
+    persist(); drawTx(); turn();
+  }
+  function sendTyped() {
+    const el = $('#typeIn'), text = el.value.trim(); if (!text) return; el.value = '';
+    if (C.phase !== 'live') { C.phase = 'live'; setActive(true); render(); }
+    stopSpeech(); clearTimeout(C.timer); C.buffer = ''; C.interim = ''; srStop();
+    C.s.messages.push({ role: 'me', text, t: now(), typed: true }); persist(); drawTx(); turn();
+  }
+  function micTap() {
+    if (C.phase !== 'live') return;
+    if (HOST) {
+      if (C.speaking) { stopSpeech(); C.speaking = false; }
+      if (C.busy) return;
+      if (C.hostListening) { clearTimeout(C.timer); const t = (C.buffer + C.interim).trim(); if (t) commit(); else { srStop(); C.waitTap = true; drawState(); } return; }
+      if (HOST.dict) hostListen(); else { C.typeOpen = true; $('#typebox').hidden = false; $('#typeIn').focus(); }
+      return;
+    }
+    if (C.speaking) { stopSpeech(); C.speaking = false; drawState(); srStart(); return; }
+    C.muted = !C.muted;
+    if (C.muted) { srStop(); clearTimeout(C.timer); if (C.buffer || C.interim) commit(); try { C.rec && C.rec.state === 'recording' && C.rec.pause(); } catch {} }
+    else { try { C.rec && C.rec.state === 'paused' && C.rec.resume(); } catch {} srStart(); }
+    drawState();
+  }
+
+  /* ---------------------------------------------------------------- AI turn + companion voice */
+  async function turn(phase = 'turn') {
+    C.busy = true; drawState();
+    const f = person();
+    let r;
+    try {
+      r = await api('/api/chat', { method: 'POST', body: {
+        phase, mode: C.s.mode, memory: C.s.memory || '', listener: R.U().name,
+        person: { call: f.call, name: f.name, zh: f.zh, born: f.born, place: f.id === 'sample' ? 'Ipoh, Perak (now Cheras, Kuala Lumpur)' : f.place, lang: f.lang },
+        chapters: R.chOf(f).slice(0, 12).map(c => ({ year: c.today ? 'today' : c.y, title: c.title, place: c.place, o: c.o })),
+        messages: C.s.messages.map(m => ({ role: m.role, text: m.text })),
+      } });
+    } catch (e) {
+      C.busy = false;
+      C.warn = esc(e.message || 'The AI service did not answer.') + ' <button class="btn sm" id="retryAI">Try again</button>';
+      drawWarn(); drawState(); srStart(); return;
+    }
+    C.busy = false;
+    if (!C || C.phase !== 'live') return;
+    if (r.fallback) { C.warn = esc(r.note) + ' Check the API key in .env, then restart the server.'; drawWarn(); }
+    C.s.messages.push({ role: 'ai', text: r.reply, t: now(), source: r.source });
+    persist(); drawTx();
+    await say(r.reply);
+    if (r.end) { await sleep(600); return hangup(); }
+    srStart(); drawState();
+  }
+  const sleep = ms => new Promise(res => setTimeout(res, ms));
+  async function say(text) {
+    if (!C.voiceOn || !text) return;
+    C.speaking = true; srStop(); drawState();
+    try {
+      if (HOST && HOST.tts) { await HOST.tts.speak(text).catch(() => {}); return; }
+      if ((R.APP.config || {}).tts === 'openai') {
+        const res = await fetch('/api/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }) });
+        if (res.ok && res.status !== 204) { const url = URL.createObjectURL(await res.blob()); const a = new Audio(url); C.ttsAudio = a; await new Promise(done => { a.onended = a.onerror = done; a.play().catch(done); }); URL.revokeObjectURL(url); C.speaking = false; drawState(); return; }
+      }
+      await browserSay(text);
+    } finally { C.speaking = false; C.ttsAudio = null; drawState(); }
+  }
+  function pickVoice(lang) {
+    const vs = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
+    const want = lang.toLowerCase(), pre = want.split('-')[0];
+    return vs.find(v => v.lang.toLowerCase() === want && /google|natural|online/i.test(v.name)) || vs.find(v => v.lang.toLowerCase() === want) || vs.find(v => v.lang.toLowerCase().startsWith(pre)) || null;
+  }
+  function browserSay(text) {
+    return new Promise(done => {
+      if (!window.speechSynthesis) return done();
+      try {
+        speechSynthesis.cancel();
+        const lang = isZh(text) ? (C.lang === 'zh-HK' ? 'zh-HK' : 'zh-CN') : C.lang.startsWith('ms') ? 'ms-MY' : 'en-GB';
+        const u = new SpeechSynthesisUtterance(text), v = pickVoice(lang);
+        u.lang = lang; if (v) u.voice = v; u.rate = R.S().elder ? .9 : 1;
+        const guard = setTimeout(done, 1500 + text.length * (isZh(text) ? 260 : 75));
+        u.onend = u.onerror = () => { clearTimeout(guard); done(); };
+        C.utt = u; speechSynthesis.speak(u);
+      } catch { done(); }
+    });
+  }
+  function stopSpeech() { try { HOST && HOST.tts && HOST.tts.stop(); } catch {} try { speechSynthesis.cancel(); } catch {} try { C.ttsAudio && C.ttsAudio.pause(); } catch {} }
+
+  /* ---------------------------------------------------------------- rehearsal fallback (clearly labelled, no recording) */
+  async function rehearse() {
+    if (C.rehearsal) return;
+    const f = person();
+    const am4 = (f.ch || []).find(c => c.id === 'am4');
+    const lines = C.s.mode === 'continue'
+      ? ['有一天下大雨……我不记得了。', am4 ? am4.o : '天还没亮就起身做 kuih。', '好啦，今天讲到这里，我累了。']
+      : [am4 ? am4.o : '天还没亮就起身做 kuih。', '有时候下大雨……我不记得了。', '好啦，今天讲到这里，我累了。'];
+    C.rehearsal = true; C.srBlocked = true;
+    if (C.phase !== 'live') { C.phase = 'live'; setActive(true); }
+    closeMic(); srStop(); render();
+    if (C.s.messages.length === C.prevCount) { C.greeted = true; await turn('greet'); }
+    for (const line of lines) {
+      if (!C || C.phase !== 'live') return;
+      while (C.busy || C.speaking) await sleep(200);
+      await sleep(700);
+      for (let k = 1; k <= line.length; k++) { if (!C || C.phase !== 'live') return; C.interim = line.slice(0, k); drawTx(); drawState(); await sleep(isZh(line) ? 110 : 40); }
+      await sleep(900);
+      C.interim = ''; C.s.messages.push({ role: 'me', text: line, t: now(), rehearsal: true }); persist(); drawTx();
+      await turn();
+    }
+  }
+
+  /* ---------------------------------------------------------------- end / leave */
+  async function hangup(silent) {
+    if (!C) return;
+    clearTimeout(C.timer);
+    if (C.buffer || C.interim) { const text = (C.buffer + C.interim).trim(); C.buffer = C.interim = ''; if (text) C.s.messages.push({ role: 'me', text, t: now() }); }
+    srStop(); stopSpeech();
+    C.phase = 'ended';
+    const rec = C.rec;
+    if (rec && rec.state !== 'inactive') { await new Promise(res => { rec.addEventListener('stop', res, { once: true }); try { rec.stop(); } catch { res(); } }); }
+    closeMic();
+    await C.upq;
+    await api('/api/sessions/' + C.s.id + '/finalize', { method: 'POST' }).catch(() => {});
+    C.s.status = 'unfinished';
+    await persist();
+    if (silent) { C = null; return; }
+    R.nav('#/review/' + C.s.id);
+  }
+  function leave() { // close without a live call: keep the session for "continue"
+    const s = C && C.s; C = null; R.S().activeCall = null; R.save();
+    if (s && s.messages.length) api('/api/sessions/' + s.id, { method: 'PUT', body: { status: 'unfinished' } }).catch(() => {});
+    const b = s && R.bookById(s.book); R.nav(b ? `#/elder/${b.id}/${s.person}` : '#/shelf');
+  }
+  // Navigating away mid-call pauses it instead of losing it.
+  window.addEventListener('hashchange', () => {
+    if (C && C.phase === 'live' && !location.hash.startsWith('#/call/' + C.s.id)) {
+      clearTimeout(C.timer); srStop(); stopSpeech();
+      try { C.rec && C.rec.state === 'recording' && C.rec.requestData(); } catch {}
+      closeMic(); C.phase = 'paused'; C.speaking = false; C.busy = false; persist(); R.updatePill();
+    }
+  });
+  window.addEventListener('beforeunload', () => { if (C && C.phase === 'live' && !HOST) { try { C.rec && C.rec.requestData(); } catch {} navigator.sendBeacon && navigator.sendBeacon('/api/sessions/' + C.s.id, new Blob([JSON.stringify({ messages: C.s.messages })], { type: 'application/json' })); } });
+
+  /* ---------------------------------------------------------------- review + save draft */
+  function sceneFor(t) { return /kuih|巴刹|pasar|market|卖|糕/i.test(t) ? 'stall' : /巴士|bus|搬|吉隆坡/i.test(t) ? 'bus' : /结婚|阿公|wedding|kahwin/i.test(t) ? 'shophouse' : /新年|merdeka|独立|过年/i.test(t) ? 'festival' : /学校|school|读书/i.test(t) ? 'school' : /厂|factory|kilang/i.test(t) ? 'factory' : /video call|手机|MCO|孙/i.test(t) ? 'today' : 'generic'; }
+  async function review(sid) {
+    R.setView('review');
+    const el = $('#vReview');
+    el.innerHTML = '<div class="review"><p class="dim">Loading the call…</p></div>';
+    let s; try { s = await api('/api/sessions/' + sid); } catch { return R.nav('#/shelf'); }
+    const b = R.bookById(s.book), f = b && R.pById(b, s.person);
+    if (!f) return R.nav('#/shelf');
+    if (s.status === 'saved') return savedPanel(s, b, f);
+    const her = s.messages.filter(m => m.role === 'me');
+    const original = her.map(m => m.text).join('\n');
+    const rehearsal = her.length && her.every(m => m.rehearsal || m.typed);
+    const elder = R.S().elder;
+    el.innerHTML = `<div class="review"><div class="kick">Call ended · ${esc(f.call)}</div><h1>${elder ? '要存进你的书吗？' : 'Review and save'}</h1>
+      <p class="lead">${elder ? 'Save this as a draft page in your book? 存成草稿，家人可以再看看。' : `Listen back, check the transcript, then save it as a <b>draft</b> page in ${esc(f.call)}'s chapters. Her recording and exact words stay together; the title and notes are suggestions you can edit.`}</p>
+      <div class="rbtns"><button class="btn amb" id="saveD" style="font-size:${elder ? 22 : 16}px">💾 Save as a draft page in ${esc(f.call)}'s book</button><button class="btn" id="keepT">🎙 Keep talking</button><button class="btn ghost" id="discardS">Discard</button></div>
+      <div class="rgrid">
+        <div class="card"><div class="lab">🎙 Recording</div>${(s.audio || []).length ? s.audio.map((a, k) => `<audio controls preload="metadata" src="${esc(a.url)}" aria-label="Recording part ${k + 1}"></audio>`).join('') : `<p class="dim">${rehearsal ? 'Rehearsal or typed call: no recording.' : 'No audio was recorded in this call.'}</p>`}
+          <div class="lab" style="margin-top:16px">原文 · ${esc(f.call)}'s exact words (live transcript)</div><div class="zh" style="font-size:19px;line-height:1.7;white-space:pre-wrap">${esc(original || '—')}</div>
+          <details style="margin-top:12px"><summary class="dim" style="cursor:pointer">Full transcript with both speakers</summary>${s.messages.map(m => `<div class="tline ${m.role}" style="color:var(--ink)"><b style="color:${m.role === 'me' ? 'var(--amb)' : '#9fb3d9'}">${m.role === 'me' ? esc(f.call) : 'Rooted'}</b>${esc(m.text)}</div>`).join('')}</details></div>
+        <div class="card"><div class="lab" id="sugLab">Suggested details · loading…</div>
+          <label class="field"><span>Title</span><input id="dTitle"></label>
+          <div class="mrow" style="grid-template-columns:.6fr 1.4fr"><label class="field"><span>Year (only if she said it)</span><input id="dYear"></label><label class="field"><span>Place (only if she said it)</span><input id="dPlace"></label></div>
+          <label class="field"><span>Story notes (edited prose, not her words)</span><textarea id="dSum"></textarea></label>
+          <label class="field"><span>English translation (supporting copy)</span><textarea id="dEn"></textarea></label>
+          <input type="hidden" id="dMs"></div>
+      </div></div>`;
+    $('#keepT').onclick = async () => { await api('/api/sessions/' + sid, { method: 'PUT', body: { status: 'active' } }); R.S().activeCall = { id: sid, name: f.call }; R.save(); C = null; R.nav('#/call/' + sid); };
+    $('#discardS').onclick = e => R.confirm2(e.target, 'Tap again to discard this call', async () => { await api('/api/sessions/' + sid, { method: 'PUT', body: { status: 'discarded' } }); R.S().activeCall = null; R.save(); C = null; R.toast('Call discarded'); R.nav(`#/book/${b.id}/${R.spreads(b).findIndex(x => x.k === 'person' && x.pid === f.id)}`); });
+    $('#saveD').onclick = async () => {
+      const btn = $('#saveD'); btn.disabled = true; btn.textContent = 'Saving…';
+      const d = await api('/api/drafts', { method: 'POST', body: {
+        book: b.id, person: f.id, session: sid, title: $('#dTitle').value.trim() || `A new story from ${f.call}`, y: $('#dYear').value.trim(), place: $('#dPlace').value.trim(),
+        sum: $('#dSum').value.trim(), en: $('#dEn').value.trim(), ms: $('#dMs').value.trim(), original, transcript: s.messages, aiSource: R.APP._sugSource || '',
+        origin: rehearsal ? (her.every(m => m.rehearsal) ? 'rehearsal' : 'typed') : 'call', by: R.U().name, scene: sceneFor(original),
+      } });
+      R.S().activeCall = null; R.save(); C = null;
+      await R.loadDrafts(b.id);
+      savedPanel({ ...s, status: 'saved', draft: d.id }, b, f);
+    };
+    // AI-suggested title/summary/translation, kept separate from her words
+    const sug = await api('/api/suggest', { method: 'POST', body: { person: { call: f.call, name: f.name, zh: f.zh, born: f.born, place: f.place, lang: f.lang }, transcript: s.messages, memory: s.seeded ? s.memory : '' } }).catch(() => ({}));
+    if (!$('#dTitle')) return;
+    R.APP._sugSource = sug.source || '';
+    $('#sugLab').textContent = sug.source === 'anthropic' ? 'Suggested by Claude · edit freely' : sug.source === 'openai' ? 'Suggested by AI · edit freely' : 'Basic suggestion (demo mode, no AI) · edit freely';
+    if (!$('#dTitle').value) $('#dTitle').value = sug.title || `A new story from ${f.call}`;
+    if (!$('#dYear').value) $('#dYear').value = sug.year || '';
+    if (!$('#dPlace').value) $('#dPlace').value = sug.place || '';
+    if (!$('#dSum').value) $('#dSum').value = sug.summary || '';
+    if (!$('#dEn').value) $('#dEn').value = sug.en || '';
+    $('#dMs').value = sug.ms || '';
+  }
+  function savedPanel(s, b, f) {
+    R.setView('review');
+    const spreads = R.spreads(b), di = spreads.findIndex(x => x.k === 'draft' && x.did === s.draft);
+    $('#vReview').innerHTML = `<div class="review" style="text-align:center"><div class="kick">Saved as a draft · 已经存好了</div>
+      <div class="portrait" style="margin:24px auto">${R.face(f)}</div>
+      <h1>A new page in ${esc(f.call)}'s book</h1>
+      <p class="lead">Her recording and her exact words are kept together on the draft page. The family can edit, publish or discard it.</p>
+      <p class="ending">Her family can still hear how she told it, in her own words.</p>
+      <div class="rbtns" style="justify-content:center"><button class="btn amb" id="openDraft">Open the draft page →</button>${R.S().elder ? `<button class="btn" id="backElder">回去 · Back</button>` : ''}</div></div>`;
+    $('#openDraft').onclick = () => R.nav(`#/book/${b.id}/${di >= 0 ? di : 0}`);
+    $('#backElder') && ($('#backElder').onclick = () => R.nav(`#/elder/${b.id}/${f.id}`));
+  }
+
+  window.Call = { startNew, startContinue, open, review, hangup: s => hangup(s), _state: () => C };
+})();
