@@ -52,6 +52,69 @@ const SAMPLE=()=>({id:'sample',sample:true,call:'Ah Ma',name:'Tan Siew Lan',zh:'
  traits:[{zh:'勤劳',en:'Hardworking',why:'Twice in her life she rose before dawn to sell kuih, as a girl and again in 1997.',cid:'am7'},{zh:'坚强',en:'Quietly strong',why:'She grew up behind barbed wire in a New Village and never complained.',cid:'am2'},{zh:'顾家',en:'Family first',why:'She crossed to KL with two bags so her three children could have more.',cid:'am6'},{zh:'感恩',en:'Grateful',why:'After a whole life, her one piece of advice is gratitude.',cid:'am9'}]});
 const st=(id,y,title,place,scene,o,en,ms,sum,people,ask,by)=>({id,y,title,place,scene,o,en,ms,sum,people,ask,by});
 const P=(id,call,name,zh,born,lang,rel,gen,extra={})=>({id,call,name,zh,born,lang,rel,gen,place:'',photos:{},mem:[],ch:[],traits:[],...extra});
+/* Permanent Lim family portraits (app/public/photos/). Part of the sample family, so Reset demo brings them back.
+   photoCss frames each face inside the round portrait. */
+const LIM_PHOTOS={
+ "sample": {
+  "photo": "/photos/sample.jpeg",
+  "photoCss": "object-position:50% 6.5%;transform-origin:51.8% 50%;transform:translate(-1.8%,0%) scale(1.079)"
+ },
+ "ahkong": {
+  "photo": "/photos/ahkong.jpeg",
+  "photoCss": "object-position:50% 0%;transform-origin:52.2% 47%;transform:translate(-2.2%,3%) scale(1.161)"
+ },
+ "papa": {
+  "photo": "/photos/papa.jpeg",
+  "photoCss": "object-position:100% 50%;transform-origin:50% 22.1%;transform:translate(0%,27.9%) scale(2.59)"
+ },
+ "mama": {
+  "photo": "/photos/mama.jpeg",
+  "photoCss": "object-position:50% 50%;transform-origin:50% 24.3%;transform:translate(0%,12.7%) scale(1.5219999999999998)"
+ },
+ "mei": {
+  "photo": "/photos/mei.webp",
+  "photoCss": "object-position:0% 50%;transform-origin:47% 38%;transform:translate(3%,12%) scale(1.3159999999999998)"
+ },
+ "chong": {
+  "photo": "/photos/chong.jpeg",
+  "photoCss": "object-position:58.9% 50%;transform-origin:50% 29.3%;transform:translate(0%,8.5%) scale(1.291)"
+ },
+ "wei": {
+  "photo": "/photos/wei.webp",
+  "photoCss": "object-position:45.5% 50%;transform-origin:50% 28.6%;transform:translate(0%,13.5%) scale(1.474)"
+ },
+ "huimin": {
+  "photo": "/photos/huimin.jpeg",
+  "photoCss": "object-position:34.4% 50%;transform-origin:50% 45.1%;transform:translate(0%,4.9%) scale(1.22)"
+ },
+ "lin": {
+  "photo": "/photos/lin.jpeg",
+  "photoCss": "object-position:50% 0%;transform-origin:69.7% 37.6%;transform:translate(-19.7%,12.4%) scale(1.7380000000000002)"
+ },
+ "tan": {
+  "photo": "/photos/tan.jpeg",
+  "photoCss": "object-position:50% 0%;transform-origin:40.9% 32.1%;transform:translate(9.1%,17.9%) scale(2.055)"
+ },
+ "me": {
+  "photo": "/photos/me.jpeg",
+  "photoCss": "object-position:8.4% 50%;transform-origin:50% 18.8%;transform:translate(0%,13.9%) scale(1.7380000000000002)"
+ },
+ "xinyi": {
+  "photo": "/photos/xinyi.jpeg",
+  "photoCss": "object-position:50% 0%;transform-origin:46.9% 49%;transform:translate(3.1%,1%) scale(1.6)"
+ },
+ "jiayi": {
+  "photo": "/photos/jiayi.jpeg",
+  "photoCss": "object-position:50% 0%;transform-origin:53.1% 34.3%;transform:translate(-3.1%,15.7%) scale(1.5590000000000002)"
+ },
+ "kx": {
+  "photo": "/photos/kx.jpeg",
+  "photoCss": "object-position:50% 0%;transform-origin:51% 29.9%;transform:translate(-1%,20.1%) scale(1.804)"
+ },
+ "ethan": {
+  "photo": "/photos/ethan.avif"
+ }
+};
 function sampleFamily(){const ma=SAMPLE();Object.assign(ma,{rel:'Grandmother',gen:-2,sp:'ahkong',linked:true});ma.user='u_ahma';
   // an unfinished conversation from three days ago, so "Continue" has something real to pick up
   const c7=ma.ch.find(c=>c.id==='am7');c7.updated=Date.now()-3*864e5;
@@ -70,7 +133,7 @@ function sampleFamily(){const ma=SAMPLE();Object.assign(ma,{rel:'Grandmother',ge
    P('xinyi','Xin Yi','Lim Xin Yi','林欣怡',2009,'English and Mandarin','Sibling',0,{place:'Kuala Lumpur',par:'papa',ch:[st('xy1',2023,'Trumpet, stage fright and a shaky video','SMK in Cheras, Kuala Lumpur','school','I play trumpet for the school band. Concert day I so scared until stomach pain, but Papa Mama sit front row. Papa record the whole thing on his phone, shaky until cannot watch, haha.','I play the trumpet in the school band. On concert day I was so scared I had a stomach ache, but Papa and Mama sat in the front row. Papa recorded everything on his phone, so shaky you can\'t watch it.','Saya main trompet dalam band sekolah. Hari konsert saya takut sampai sakit perut, tapi Papa dan Mama duduk barisan depan. Papa rakam semua guna telefon, goyang sampai tak boleh tengok, haha.','Xin Yi was terrified before her first school band concert, but Papa and Mama were in the front row, with Papa filming the whole thing on a very shaky phone.',['Papa','Mama'],['What song did the band play?','Why did you choose the trumpet?'],'Xin Yi')]}),
    P('jiayi','Cousin Jia Yi','Chong Jia Yi','张佳仪',2001,'Mandarin and English','Cousin',0,{place:'Petaling Jaya',par:'mei',ch:[st('jy1',2019,'Two hours that felt like overseas','UTAR, Kampar','bus','我去 Kampar 读大学那天，我妈哭到好像我要去 oversea 酱。其实开车才两个钟头罢了，我爸还一直讲 "okay what, can balik every weekend"。','The day I left for university in Kampar, my mum cried as if I was going overseas. It\'s only a two-hour drive, and my dad kept saying, "It\'s fine, you can come back every weekend."','Hari saya pergi ke Kampar untuk masuk universiti, mak saya menangis macam saya nak pergi luar negara. Padahal dua jam saja memandu, ayah saya asyik cakap "okay apa, boleh balik setiap hujung minggu."','When Jia Yi left for university in Kampar, Auntie Mei cried as if she were going abroad, while Uncle Chong reminded everyone it was only a two-hour drive.',['Auntie Mei','Uncle Chong'],['What did you pack that you never used?','Did you balik every weekend?'],'Cousin Jia Yi')]}),
    P('kx','Cousin Kai Xuan','Lim Kai Xuan','林楷轩',2007,'Cantonese and English','Cousin',0,{place:'Kuala Lumpur',par:'wei',ch:[st('kx1',2023,'Futsal, then mamak till midnight','Taman Connaught, Cheras','festival','Every Friday night futsal with the geng. Lose also never mind lah, after that sure lepak at mamak, teh tarik with roti telur until midnight. Best gila.','Every Friday night it is futsal with the gang. Losing doesn\'t matter, because afterwards we always hang out at the mamak, teh tarik and roti telur until midnight. The best.','Setiap malam Jumaat main futsal dengan geng. Kalah pun tak apa, lepas itu mesti lepak mamak, teh tarik dengan roti telur sampai tengah malam. Best gila.','Kai Xuan\'s Friday nights are futsal with his friends, win or lose, followed by teh tarik and roti telur at the mamak until midnight.',['Uncle Wei'],['Who is the best player in your geng?','What does your mum say when you come home late?'],'Cousin Kai Xuan')]}),
-   P('ethan','Cousin Ethan','Tan Jun Hao (Ethan)','陈俊豪',2013,'English and Hokkien','Cousin',0,{place:'Kuala Lumpur',par:'lin',ch:[st('et1',2024,'Still Ipoh?!','North-South Highway to Penang','bus','Every holiday we balik kampung to Penang to see my Penang Ah Ma. Jam until five hours! I sleep, wake up, ask Daddy where already, he say "Ipoh only". Walao.','Every holiday we go back to Penang to see my other Ah Ma. The jam lasts five hours! I fell asleep, woke up, asked Daddy where we were, and he said, "Only Ipoh." Unbelievable.','Setiap cuti kami balik kampung ke Penang jumpa Ah Ma sebelah ayah. Jem sampai lima jam! Saya tidur, bangun, tanya Daddy dah sampai mana, dia cakap "baru Ipoh". Aduh.','Ethan dreads the holiday drive to his father\'s family in Penang: five hours of jams, and when he wakes up from a nap they have only reached Ipoh.',['Uncle Tan','Auntie Lin'],['What do you eat first when you reach Penang?','What games do you play in the car?'],'Cousin Ethan')]})].map(x=>(x.linked=true,x))}
+   P('ethan','Cousin Ethan','Tan Jun Hao (Ethan)','陈俊豪',2013,'English and Hokkien','Cousin',0,{place:'Kuala Lumpur',par:'lin',ch:[st('et1',2024,'Still Ipoh?!','North-South Highway to Penang','bus','Every holiday we balik kampung to Penang to see my Penang Ah Ma. Jam until five hours! I sleep, wake up, ask Daddy where already, he say "Ipoh only". Walao.','Every holiday we go back to Penang to see my other Ah Ma. The jam lasts five hours! I fell asleep, woke up, asked Daddy where we were, and he said, "Only Ipoh." Unbelievable.','Setiap cuti kami balik kampung ke Penang jumpa Ah Ma sebelah ayah. Jem sampai lima jam! Saya tidur, bangun, tanya Daddy dah sampai mana, dia cakap "baru Ipoh". Aduh.','Ethan dreads the holiday drive to his father\'s family in Penang: five hours of jams, and when he wakes up from a nap they have only reached Ipoh.',['Uncle Tan','Auntie Lin'],['What do you eat first when you reach Penang?','What games do you play in the car?'],'Cousin Ethan')]})].map(x=>(x.linked=true,Object.assign(x,LIM_PHOTOS[x.id]),x))}
 function wongFamily(){return [
    P('gg','Gong Gong','Wong Ah Seng','黄亚成',1944,'Cantonese and Manglish','Grandfather',-2,{place:'Kampar',sp:'pp',ch:[st('gg1',1962,'Knee-deep at the tin mine','Kampar, Perak','factory','Last time I work at the tin mine in Kampar, 1962 I only fifteen. Very hot, water until here, knee. My boss call me "budak kecil" because I so skinny. All the money I give my mother.','Back then I worked at the tin mine in Kampar. In 1962 I was only fifteen. Very hot, the water came up to my knees. My boss called me "little boy" because I was so skinny. I gave all my pay to my mother.','Dulu saya kerja di lombong bijih timah di Kampar. Tahun 1962 saya baru lima belas tahun. Panas sangat, air sampai lutut. Bos panggil saya "budak kecil" sebab saya kurus sangat. Semua duit saya bagi mak saya.','At fifteen, Gong Gong worked knee-deep in water at a Kampar tin mine. His boss teased him for being skinny, and he handed every cent of his pay to his mother.',['His mother'],['What did you eat at the mine?','How long did you work there?'],'Jia Hui')]}),
    P('pp','Por Por','Chan Mui Ying','陈美英',1948,'Cantonese','Grandmother',-2,{place:'Kampar',sp:'gg',ch:[st('pp1',1970,'Lunch in a tiffin carrier','Kampar town','stall','你公公开脚车铺，得一张台摆喺 kopitiam 门口。我日日带 tiffin 去畀佢食，落雨都去。','Your Gong Gong opened a bicycle repair shop, just one table outside the kopitiam. Every day I brought him lunch in a tiffin carrier, even when it rained.','Gong Gong kamu buka kedai baiki basikal, satu meja saja di depan kopitiam. Setiap hari saya bawa makan tengah hari dalam mangkuk tingkat, hujan pun saya pergi.','When Gong Gong started his bicycle repair business at a single table outside a Kampar kopitiam, Por Por brought him lunch in a tiffin carrier every day, rain or shine.',['Gong Gong'],['What did you usually cook for him?','How did the shop grow?'],'Mama')]}),

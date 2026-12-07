@@ -72,7 +72,7 @@ function closeModal() { $('#modal').hidden = true; $('#mBody').innerHTML = ''; }
 $('#mClose').onclick = closeModal;
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
 function face(f, big) {
-  if (f.photo) return `<img src="${esc(f.photo)}" alt="">`;
+  if (f.photo) return `<img src="${esc(f.photo)}" alt=""${f.photoCss ? ` style="${esc(f.photoCss)}"` : ''}>`;
   const c = (f.ch || []).slice().sort((a, b) => ckey(a) - ckey(b))[0];
   return c ? svgScene(c.scene) : esc((f.call || f.name || '?').trim()[0]);
 }
@@ -515,7 +515,7 @@ function editPersonModal(pid) {
   openModal(`<div class="kick">${esc(b.title)}</div><h2>Edit ${esc(f.call)}</h2><form id="pf">${personForm(b, f)}<div class="rbtns"><button class="btn amb" type="submit">Save</button>${f.user === S.cur ? '' : '<button class="btn ghost" type="button" id="rmP">Remove from book</button>'}</div></form>`, el => {
     $('#pf', el).onsubmit = async e => {
       e.preventDefault(); readPersonForm(e.target, b, f);
-      const file = e.target.photo?.files?.[0]; if (file) f.photo = await shrinkImage(file, 500);
+      const file = e.target.photo?.files?.[0]; if (file) { f.photo = await shrinkImage(file, 500); delete f.photoCss; }
       save(); closeModal(); BK.L = spreads(b); draw(); toast('Saved');
     };
     const rm = $('#rmP', el); if (rm) rm.onclick = () => confirm2(rm, 'Tap again to remove', () => { b.films = b.films.filter(x => x.id !== pid); b.films.forEach(x => { if (x.sp === pid) x.sp = ''; if (x.par === pid) x.par = undefined; }); save(); closeModal(); BK.L = spreads(b); go(1); });
