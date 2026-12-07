@@ -56,6 +56,24 @@ function applyScripts() {
     const ma = b.films.find(f => f.id === 'sample');
     if (ma) {
       ma.lang = 'Malaysian Mandarin and Hokkien';
+      // Install standalone chapters once, including in a previously opened demo book.
+      if (b.id === 'b_lim' && !S.ahMaStandaloneChaptersVersion) {
+        const samples = SAMPLE().ch;
+        const additions = samples.filter(c => ['am_spoonful', 'am_tree', 'am_five_cents', 'am_trays'].includes(c.id));
+        for (const sample of samples.filter(c => ['am1', 'am2', 'am4', 'am7'].includes(c.id))) {
+          const c = ma.ch.find(x => x.id === sample.id);
+          if (!c) continue;
+          if (!c.edited) for (const key of ['o', 'en', 'ms', 'sum']) c[key] = sample[key];
+          if (c.id === 'am1') {
+            const spoonful = additions.find(x => x.id === 'am_spoonful');
+            if (c.story?.o === spoonful.o && c.story?.en === spoonful.en && c.story?.ms === spoonful.ms) delete c.story;
+            if (c.sumZh === spoonful.o) delete c.sumZh;
+            if (c.sumMs === spoonful.ms) delete c.sumMs;
+          }
+        }
+        for (const chapter of additions) if (!ma.ch.some(c => c.id === chapter.id)) ma.ch.push(chapter);
+        S.ahMaStandaloneChaptersVersion = 1;
+      }
       if (sc && sc.ok) for (const s of sc.stories) {
         const c = ma.ch.find(x => x.id === s.id);
         if (!c) continue;
