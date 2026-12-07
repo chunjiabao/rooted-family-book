@@ -533,5 +533,14 @@ export const RootedMessages: (string)[][] = [
   ["Traditions & culture topics with a story", "已有故事的传统与文化话题", "Topik tradisi dan budaya yang mempunyai kisah"],
   ["Story text", "故事文字", "Teks cerita"],
   ["Original", "原文", "Asal"],
-  ["Question choice", "问题选项", "Pilihan soalan"]
+  ["Question choice", "问题选项", "Pilihan soalan"],
+  ["Related memories", "相关回忆", "Kenangan berkaitan"],
+  ["Related memories · One event, different tellings", "相关回忆 · 同一件事，不同的讲述", "Kenangan berkaitan · Satu peristiwa, kisah berbeza"],
+  ["Historical background and source", "历史背景与来源", "Latar sejarah dan sumber"],
+  ["Objects that remember", "承载记忆的物品", "Barang yang menyimpan kenangan"],
+  ["What we still want to know", "我们还想知道的事", "Yang kami masih ingin tahu"],
+  ["A question waiting to be asked", "一个还没问出口的问题", "Soalan yang belum ditanyakan"],
+  ["Things we still want to ask", "我们还想知道的事", "Soalan yang masih kami ingin tanyakan"],
+  ["What she has passed down", "她传给我们的东西", "Warisan yang dia tinggalkan"],
+  ["Inherited family memory", "传承的家庭记忆", "Kenangan keluarga yang diwarisi"]
 ];

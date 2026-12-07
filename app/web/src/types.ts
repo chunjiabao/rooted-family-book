@@ -24,6 +24,12 @@ export interface Chapter {
   edited?: boolean;
   rec?: string;
   link?: { pid: string; cid: string; label: string };
+  eventId?: string;
+  bg?: string;
+  bgSource?: string;
+  bgUrl?: string;
+  obj?: string;
+  inherited?: boolean;
   topicIds?: string[];
   updated?: number;
   convo?: { role: string; text: string }[];
@@ -154,6 +160,18 @@ export interface AppConfig {
   stt?: string;
   auth?: string;
   linkVersion?: boolean;
+}
+
+export interface HeritageObject {
+  id: string;
+  name: string;
+  zh: string;
+  era: string;
+  holder: string;
+  storyIds: string[];
+  passed: string;
+  unknown: string;
+  ask: string[];
 }
 
 export interface HistoryContext {

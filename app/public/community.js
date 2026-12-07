@@ -45,13 +45,36 @@
         catch (error) { $('#questionError').textContent = error.message; button.disabled = false; }
       };
     } catch (error) {
+      // No server (or server error): show the seeded sample questions so the demo still works.
+      const samples = sampleQuestionsFor(book);
+      if (samples.length) {
+        el.innerHTML = `<div class="archive-wrap"><h1>What have you always wanted to ask?</h1><p class="lead">Leave a question for someone in ${esc(book.title)}. They can answer in their own time, in their own words.</p>${navigation(book, 'questions')}
+          <p class="dim">Offline demo: showing sample family questions.</p>
+          <h2>Waiting for a story</h2><div class="question-list">${samples.filter(q => q.status === 'pending').map(q => questionHTML(book, q)).join('')}</div>
+          <h2>Answered together</h2><div class="question-list">${samples.filter(q => q.status === 'answered').map(q => questionHTML(book, q)).join('')}</div></div>`;
+        return;
+      }
       el.innerHTML = `<div class="archive-wrap"><h1>Family questions</h1><p role="alert">${esc(error.message)}</p><button class="btn" data-act="archiveRetry">Try again</button></div>`;
     }
+  }
+  /* Sample questions from data.js, seeded so the demo shows them without a server.
+     Answered samples link to the book chapter that answers them. */
+  function sampleQuestionsFor(book) {
+    const list = (window.ROOTED_SAMPLE_DATA?.SAMPLE_QUESTIONS || []).filter(q => q.book === book.id && R.pById(book, q.person));
+    return list.map(q => {
+      const out = Object.assign({}, q, { sample: true });
+      if (out.answerCid) {
+        const i = R.spreads(book).findIndex(s => s.k === 'ch' && s.pid === q.person && s.cid === out.answerCid);
+        if (i >= 0) out.answerChIdx = i;
+      }
+      return out;
+    });
   }
   function questionHTML(book, q) {
     const person = R.pById(book, q.person);
     const draft = (R.APP.drafts[book.id] || []).find(d => d.id === q.answerStory && d.status === 'published');
-    return `<article class="question-row"><p class="dim">For ${esc(person.call)} · Asked by ${esc(q.by)}${q.sample ? ' · Sample question' : ''}${q.deferredUntil > Date.now() ? ' · Saved for another day' : ''}</p><h3 ${q.sample ? '' : 'data-i18n-skip'}>${esc(q.text)}</h3><div class="archive-actions">${draft ? `<a class="btn sm" href="${draftLink(book, draft)}">Read and listen to the answer</a>` : `<button class="btn sm amb" data-act="answerQuestion" data-id="${esc(q.id)}" data-book="${esc(book.id)}" data-person="${esc(q.person)}">Record an answer</button><button class="btn sm" data-act="typeAnswer" data-id="${esc(q.id)}" data-book="${esc(book.id)}" data-person="${esc(q.person)}">Write an answer</button>`}</div><p class="question-error" role="alert"></p></article>`;
+    const sampleLink = q.answerChIdx !== undefined ? `<a class="btn sm" href="#/book/${esc(book.id)}/${q.answerChIdx}">Read the story that answers this</a>` : null;
+    return `<article class="question-row"><p class="dim">For ${esc(person.call)} · Asked by ${esc(q.by)}${q.sample ? ' · Sample question' : ''}${q.deferredUntil > Date.now() ? ' · Saved for another day' : ''}</p><h3 ${q.sample ? '' : 'data-i18n-skip'}>${esc(q.text)}</h3><div class="archive-actions">${draft ? `<a class="btn sm" href="${draftLink(book, draft)}">Read and listen to the answer</a>` : sampleLink || `<button class="btn sm amb" data-act="answerQuestion" data-id="${esc(q.id)}" data-book="${esc(book.id)}" data-person="${esc(q.person)}">Record an answer</button><button class="btn sm" data-act="typeAnswer" data-id="${esc(q.id)}" data-book="${esc(book.id)}" data-person="${esc(q.person)}">Write an answer</button>`}</div><p class="question-error" role="alert"></p></article>`;
   }
   async function typeAnswer(button) {
     const book = R.bookById(button.dataset.book);

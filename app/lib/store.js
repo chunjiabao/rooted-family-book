@@ -30,9 +30,19 @@ export class Store {
 }
 
 function seedQuestions() {
+  const t = Date.now();
   return [
-    { id: 'q_sample_kuih', book: 'b_lim', person: 'sample', text: 'Ah Ma, how did you and Ah Kong first get to know each other at the kuih stall?', by: 'Jia Hui', status: 'pending', sample: true, created: Date.now() },
-    { id: 'q_sample_recipe', book: 'b_lim', person: 'mama', text: 'What is one family recipe you would like us to remember?', by: 'Jia Hui', status: 'pending', sample: true, created: Date.now() },
+    { id: 'q_sample_kuih', book: 'b_lim', person: 'sample', text: 'Ah Ma, how did you and Ah Kong first get to know each other at the kuih stall?', by: 'Jia Hui', status: 'pending', sample: true, created: t },
+    { id: 'q_sample_recipe', book: 'b_lim', person: 'mama', text: 'What is one family recipe you would like us to remember?', by: 'Jia Hui', status: 'pending', sample: true, created: t },
+    // Expanded sample question set (fictional demo content), matching the frontend sample data.
+    { id: 'q_sample_bracelet', book: 'b_lim', person: 'sample', text: '阿嬷，那个银手镯现在还在吗？', by: 'Jia Hui', status: 'pending', sample: true, created: t },
+    { id: 'q_sample_angku', book: 'b_lim', person: 'sample', text: 'Can you teach me how to make ang ku kuih?', by: 'Xin Yi', status: 'pending', sample: true, created: t },
+    { id: 'q_sample_move', book: 'b_lim', person: 'sample', text: '妈，你那时候为什么决定跟爸爸搬来 KL？', by: 'Papa', status: 'answered', answerStory: 'am6', sample: true, created: t },
+    { id: 'q_sample_firstmeet', book: 'b_lim', person: 'ahkong', text: '爸，你第一次见到妈妈的时候是什么样子的？', by: 'Auntie Mei', status: 'answered', answerStory: 'k1', sample: true, created: t },
+    { id: 'q_sample_newvillage', book: 'b_lim', person: 'sample', text: '为什么以前的人要搬进新村？', by: 'Cousin Jia Yi', status: 'answered', answerStory: 'am2', sample: true, created: t },
+    { id: 'q_sample_telephone', book: 'b_lim', person: 'ahkong', text: 'What was life like before everyone had a telephone?', by: 'Cousin Ethan', status: 'pending', sample: true, created: t },
+    { id: 'q_sample_hokkien', book: 'b_lim', person: 'sample', text: '有没有一句福建话，是你妈妈以前常常跟你讲的？', by: 'Jia Hui', status: 'pending', sample: true, created: t },
+    { id: 'q_sample_niangao', book: 'b_lim', person: 'sample', text: '以前做年糕的手艺是谁教你的？', by: 'Auntie Lin', status: 'pending', sample: true, created: t },
   ];
 }
 

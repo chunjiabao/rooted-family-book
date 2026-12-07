@@ -48,3 +48,20 @@ on conflict (id) do nothing;
 
 insert into public.story_topics (story_id, topic_id) values ('00000000-0000-0000-0000-0000000000s1','market')
 on conflict do nothing;
+
+-- Expanded sample question set (fictional demo content), matching the frontend
+-- sample data in frontend demoData.ts / public data.js.
+insert into public.people (id, family_id, call_name, full_name, zh_name, born_year, languages, relation, generation, place) values
+ ('00000000-0000-0000-0000-0000000000p4','00000000-0000-0000-0000-0000000000f1','Ah Kong','Lim Ah Kow','林亚九',1942,'Hokkien','Grandfather',-2,'Ipoh')
+on conflict (id) do nothing;
+
+insert into public.questions (id, family_id, person_id, text, by_name, status, sample) values
+ ('00000000-0000-0000-0000-0000000000q3','00000000-0000-0000-0000-0000000000f1','00000000-0000-0000-0000-0000000000p1','阿嬷，那个银手镯现在还在吗？','Jia Hui','pending',true),
+ ('00000000-0000-0000-0000-0000000000q4','00000000-0000-0000-0000-0000000000f1','00000000-0000-0000-0000-0000000000p1','Can you teach me how to make ang ku kuih?','Xin Yi','pending',true),
+ ('00000000-0000-0000-0000-0000000000q5','00000000-0000-0000-0000-0000000000f1','00000000-0000-0000-0000-0000000000p1','妈，你那时候为什么决定跟爸爸搬来 KL？','Papa','answered',true),
+ ('00000000-0000-0000-0000-0000000000q6','00000000-0000-0000-0000-0000000000f1','00000000-0000-0000-0000-0000000000p4','爸，你第一次见到妈妈的时候是什么样子的？','Auntie Mei','answered',true),
+ ('00000000-0000-0000-0000-0000000000q7','00000000-0000-0000-0000-0000000000f1','00000000-0000-0000-0000-0000000000p1','为什么以前的人要搬进新村？','Cousin Jia Yi','answered',true),
+ ('00000000-0000-0000-0000-0000000000q8','00000000-0000-0000-0000-0000000000f1','00000000-0000-0000-0000-0000000000p4','What was life like before everyone had a telephone?','Cousin Ethan','pending',true),
+ ('00000000-0000-0000-0000-0000000000q9','00000000-0000-0000-0000-0000000000f1','00000000-0000-0000-0000-0000000000p1','有没有一句福建话，是你妈妈以前常常跟你讲的？','Jia Hui','pending',true),
+ ('00000000-0000-0000-0000-0000000000q10','00000000-0000-0000-0000-0000000000f1','00000000-0000-0000-0000-0000000000p1','以前做年糕的手艺是谁教你的？','Auntie Lin','pending',true)
+on conflict (id) do nothing;

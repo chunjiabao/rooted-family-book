@@ -8,12 +8,15 @@ import {
   APP, chOf, ckey, draftsOf, esc, face, fmt, meIn, pById, people, recFor, save,
   spreads, splitClauses, state, userOf, waveBars, yl,
 } from '../lib/store';
-import { svgScene } from '../data/demoData';
+import { svgScene, HERITAGE_OBJECTS } from '../data/demoData';
+import type { HeritageObjectSeed } from '../data/demoData';
 import { loadDrafts } from '../lib/drafts';
 import type { Book, Chapter, Person, StoryLang } from '../types';
 import { historyContexts } from '../lib/store';
 
 const pg = (i: number) => [2 * i + 1, 2 * i + 2];
+
+interface ProfileExtras { bio?: string; passedDown?: string[]; wantToAsk?: string[] }
 
 interface Halves { l?: string; r?: string; wide?: string; cover?: boolean }
 
@@ -76,8 +79,11 @@ function spreadIntro(b: Book, L: { k: string; pid?: string; cid?: string; did?: 
   }).join('');
   return {
     l: `<div class="intro"><div class="kick">${b.id === 'b_lim' || b.id === 'b_wong' ? 'Sample family book · made up for the demo' : 'Family book'}</div>
+        <div class="intro-stats-kick">FOUR GENERATIONS · EIGHT DECADES · ONE FAMILY</div>
         <h2>${esc(b.title)} ${b.zh ? `<span class="zh" style="color:#9a6327">${esc(b.zh)}</span>` : ''}</h2>
-        <p class="big" ${b.intro ? 'data-i18n-skip' : ''}>${esc(b.intro || (b.id === 'b_lim' ? 'We know Ah Ma as our grandmother. How much do we know about the life she lived before us? This book keeps the Lim family\'s stories in the words, and the voices, of the people who lived them: from a kampung house in Ipoh in 1945 to a video call in Cheras in 2020.' : `The stories of ${b.title}, told by the people who lived them.`))}</p>
+        <p class="big" ${b.intro ? 'data-i18n-skip' : ''}><em>A family history told through the lives of ordinary people.</em> From the uncertainty of the Japanese occupation to the celebrations of Merdeka, from a small kuih stall in Ipoh to a growing family in Cheras, the Lim family's story reflects the changing world around them. These are stories of survival, work, love, sacrifice and the little traditions that have been passed down through generations. Some memories belong to the people who lived them. Others were passed down by the people who came before. Together, they tell us not only where we came from, but who we have become.</p>
+        <div class="intro-stats"><div><b>16</b><span>Family members</span></div><div><b>4</b><span>Generations</span></div><div><b>85</b><span>Years of history</span></div></div>
+        <p class="dim">Illustrative family collection · Fictional demo stories set against documented historical events.</p>
         <p class="dim">${b.films.length} people across ${new Set(b.films.map(f => f.gen)).size} generations · ${b.films.reduce((a, f) => a + f.ch.length, 0)} chapters${eldest ? ' · the eldest is ' + esc(eldest.call) + (eldest.born ? ', born ' + eldest.born : '') : ''}.</p>
         <div class="prow"><button class="btn amb" data-act="goto" data-i="1">See the family tree →</button>${ma ? `<button class="btn" data-act="goto" data-i="${personIdxOf(b, 'sample')}">Ah Ma's page</button>` : ''}</div>
         <p class="dim" style="margin-top:26px;font-size:14px">How to read this book: use ‹ › below or the arrow keys to turn pages; tap any name or chapter to jump there. Original words (原文) are always shown exactly as they were said. Translations are supporting copy.</p></div>`,
@@ -125,7 +131,10 @@ function spreadPerson(b: Book, pid: string): { l: string; r: string; lc?: string
         <dt>Chapters</dt><dd>${chs.length}${drs.length ? ` · ${drs.filter(d => d.status === 'draft').length} draft${drs.filter(d => d.status === 'draft').length === 1 ? '' : 's'}` : ''}</dd>
         ${u ? `<dt>User</dt><dd>🔗 ${esc(u.name)}${u.elder ? '<span class="badge">Elderly mode</span>' : ''}</dd>` : ''}</dl>
         <div class="prow"><button class="btn amb" data-act="talk" data-id="${esc(f.id)}">📞 Talk with ${esc(f.call)}</button><button class="btn" data-act="addStory" data-id="${esc(f.id)}">+ Add a story</button><button class="btn sm ghost" data-act="editPerson" data-id="${esc(f.id)}">✎ Edit</button></div>
-        ${(f.mem || []).length ? `<div class="yw"><div class="lab" style="font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:#8d4f14;font-weight:600">What the family remembers</div>${f.mem!.map(m => `<div class="mem">"${esc(m[1])}" <span class="dim" style="font-family:var(--sans);font-size:14px">· ${esc(m[0])}</span></div>`).join('')}</div>` : ''}`,
+        ${(f.mem || []).length ? `<div class="yw"><div class="lab" style="font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:#8d4f14;font-weight:600">What the family remembers</div>${f.mem!.map(m => `<div class="mem">"${esc(m[1])}" <span class="dim" style="font-family:var(--sans);font-size:14px">· ${esc(m[0])}</span></div>`).join('')}</div>` : ''}
+        ${f.id === 'sample' && (f as ProfileExtras).bio ? `<p class="dim" style="font-family:var(--serif);font-size:17px;margin:12px 0 0">${esc((f as ProfileExtras).bio)}</p>` : ''}
+        ${f.id === 'sample' && (f as ProfileExtras).passedDown ? `<div class="yw"><div class="lab">What she has passed down</div>${(f as ProfileExtras).passedDown!.map(x => `<span class="chip">${esc(x)}</span>`).join('')}</div>` : ''}
+        ${f.id === 'sample' && (f as ProfileExtras).wantToAsk ? `<div class="yw"><div class="lab">Things we still want to ask</div>${(f as ProfileExtras).wantToAsk!.map(q => `<div class="mem" style="font-family:var(--serif)">${esc(q)}</div>`).join('')}</div>` : ''}`,
     r: `<div class="kick">${esc(f.call)}'s chapters</div><h3>${chs.length ? 'Contents' : 'No chapters yet'}</h3>
         <ul class="toc">${chs.map((c, k) => { const ci = chIdxOf(b, f.id, c.id); return `<li><span class="yr">${esc(yl(c))}</span><button data-act="goto" data-i="${ci}">${k + 1}. ${esc(c.title)}</button>${recFor(c) ? ' <span title="Has a real recording">🎙</span>' : ''}<span class="dots"></span><span class="pg">${pg(ci)[0]}</span></li>`; }).join('')}
         ${drs.map(d => { const di = draftIdxOf(b, d.id); return `<li><span class="yr">${esc(d.y || '')}</span><button data-act="goto" data-i="${di}" data-i18n-skip>${esc(d.title)}</button>${d.status === 'draft' ? '<span class="dr">DRAFT</span>' : ''}<span class="dots"></span><span class="pg">${pg(di)[0]}</span></li>`; }).join('')}</ul>
@@ -142,22 +151,59 @@ function spreadCh(b: Book, pid: string, cid: string, n: number, lang: StoryLang)
   const tr = lang === 'ms' ? c.ms : lang === 'en' ? c.en : '';
   const clauses = splitClauses(c.o || '');
   const link = c.link && pById(b, c.link.pid);
-  const context = historyContexts.find(x => x.id === c.context);
+  const context = historyContexts.find(x => x.id === c.context) || (c.bg ? { id: c.id, year: c.y || 0, date: yl(c), title: 'Historical background', text: c.bg, source: c.bgSource || 'Linked source', url: c.bgUrl || '' } : undefined);
+  const related = relatedMemoriesOf(b, pid, cid);
+  const obj = heritageObjOf(b, c.obj);
+  const relatedObjStory = obj ? obj.storyIds.filter(id2 => id2 !== c.id).length ? obj : undefined : undefined;
   return {
     lc: 'chl',
     l: `<div class="scene">${c.photo ? `<img src="${esc(c.photo)}" alt="Family photo for ${esc(c.title)}">` : svgScene(c.scene)}</div>
         <div class="cap"><div class="kick">${esc(f.call)} · Chapter ${n} · ${esc(yl(c))}${age !== null && age >= 0 ? ` · ${age === 0 ? 'the year she was born' : 'age ' + age}` : ''}</div>
         <h2>${esc(c.title)}</h2><div class="where">${esc(c.place || '')}</div>
         ${(c.people || []).length ? `<div style="margin-top:10px">${c.people!.map(p => `<span class="chip">${esc(p)}</span>`).join('')}</div>` : ''}</div>`,
-    r: `${c.sample ? '<p class="sample-notice">Fictional sample story · Written for the demo. The personal account is imagined.</p>' : ''}${context ? `<details class="history-context"><summary>Historical background and source</summary><p>${esc(context.text)}</p><a href="${esc(context.url)}" target="_blank" rel="noopener noreferrer">${esc(context.source)}</a></details>` : ''}<div class="narr"><div class="lab">${rec ? `🎙 ${esc(f.call)}'s own voice · real recording` : 'Narration'}</div>
+    r: `${c.sample ? '<p class="sample-notice">Fictional demo story · Written for the demo, set against documented historical events. The personal account is imagined.</p>' : ''}${context ? `<details class="history-context"${c.bg ? ' data-i18n-skip' : ''}><summary>Historical background and source</summary><p>${esc(context.text)}</p>${context.url ? `<a href="${esc(context.url)}" target="_blank" rel="noopener noreferrer">${esc(context.source)}</a>` : `<span class="dim">${esc(context.source)}</span>`}<p class="dim" style="font-size:13px;margin-top:6px">Verified historical context from a linked source — not part of the family's own account.</p></details>` : ''}<div class="narr"><div class="lab">${rec ? `🎙 ${esc(f.call)}'s own voice · real recording` : 'Narration'}</div>
           ${rec ? `<div class="player"><button class="pbtn" data-act="play" data-cid="${esc(c.id)}" aria-label="Play ${esc(f.call)}'s recording">▶</button><div class="bar" id="wave" data-act="seek">${waveBars(c.o || c.id)}</div><span class="ptime" id="ptime">0:00</span></div>`
               : `<div class="soon"><span class="dotc">🎙</span><span>${c.sample ? 'No audio accompanies this fictional account.' : `Recording coming soon. ${esc(f.call)}'s words are below.`}</span></div>`}</div>
-        <div class="yw"><div class="lab">${c.sample ? 'Sample dialogue · 原文' : `原文 · ${esc(f.call)}'s exact words${c.lang ? ' (' + esc(c.lang) + ')' : ''}`}</div><div class="orig" id="orig">${clauses.map((t, k) => `<span class="cl" data-k="${k}">${esc(t)}</span>`).join('')}</div>
+        <div class="yw"><div class="lab">${c.sample ? 'Sample dialogue · 原文' : `原文 · ${esc(f.call)}'s exact words${c.lang ? ' (' + esc(c.lang) + ')' : ''}`}</div>${c.inherited ? '<p class="dim" style="font-size:14px;margin:2px 0">Inherited family memory: this account was passed to her by another family member, not remembered first-hand.</p>' : ''}<div class="orig" id="orig">${clauses.map((t, k) => `<span class="cl" data-k="${k}">${esc(t)}</span>`).join('')}</div>
         ${tr ? `<div class="trans">${esc(tr)}</div>` : ''}</div>
         ${link ? `<p style="margin-top:14px">↪ <button class="lnk" data-act="gotoCh" data-pid="${esc(c.link!.pid)}" data-cid="${esc(c.link!.cid)}">${esc(c.link!.label)}</button></p>` : ''}
+        ${relatedMemoriesHTML(b, related)}
+        ${heritageHTML(obj)}
+        ${(c.ask || []).length ? `<div class="yw followq"><div class="lab">A question waiting to be asked</div>${(c.ask || []).slice(0, 2).map(q => `<p style="font-family:var(--serif);font-size:17px;margin:4px 0">${esc(q)}</p>`).join('')}</div>` : ''}
         <div class="prow"><button class="btn sm" data-act="more" data-pid="${esc(f.id)}" data-cid="${esc(c.id)}">More ⋯</button><button class="btn sm" data-act="talkMore" data-pid="${esc(f.id)}" data-cid="${esc(c.id)}">Add more to this story</button><button class="btn sm ghost" data-act="goto" data-i="${personIdxOf(b, f.id)}">${esc(f.call)}'s page</button></div>
         <div class="origin"><b>Where this comes from.</b> <span>${rec ? (rec.origin === 'attached' ? `Narration: a recording of ${esc(f.call)} attached by the family.` : `Narration: ${esc(f.call)}'s own recorded voice (${esc(c.id)}), unedited.`) : 'Narration: no recording yet; nothing is read aloud in her place.'}</span> <span>${c.sample ? 'Text: fictional dialogue written for the demo.' : c.src ? `Original text: exact words from ${esc(c.src)}.` : `Original text: as told by ${esc(f.call)}.`}</span> ${tr ? `<span>${lang === 'ms' ? 'Malay' : 'English'} translation: supporting copy, not her words.</span>` : ''} ${c.by ? `<span>Added by ${esc(c.by)}.</span>` : ''}${rec ? ' <span class="dim">The highlight follows the recording approximately.</span>' : ''}</div>`,
   };
+}
+
+function relatedMemoriesOf(b: Book, pid: string, cid: string): { pid: string; cid: string; call: string; title: string; yl: string }[] {
+  const f = pById(b, pid);
+  const c = f?.ch.find(x => x.id === cid);
+  if (!f || !c) return [];
+  const out: { pid: string; cid: string; call: string; title: string; yl: string }[] = [];
+  if (c.eventId) {
+    for (const person of b.films) for (const other of person.ch) {
+      if (other.id === c.id || other.eventId !== c.eventId) continue;
+      out.push({ pid: person.id, cid: other.id, call: person.call, title: other.title, yl: yl(other) });
+    }
+  }
+  return out;
+}
+function heritageObjOf(b: Book, objId?: string) { return objId ? HERITAGE_OBJECTS.find(o => o.id === objId) : undefined; }
+
+function relatedMemoriesHTML(b: Book, related: ReturnType<typeof relatedMemoriesOf>): string {
+  if (!related.length) return '';
+  return `<div class="yw relmem"><div class="lab">Related memories · 同一件事，不同的讲述</div>${related.map(r =>
+    `<p style="margin:4px 0"><span class="badge">${esc(r.yl)}</span> <button class="lnk" data-act="gotoCh" data-pid="${esc(r.pid)}" data-cid="${esc(r.cid)}">${esc(r.call)} — ${esc(r.title)}</button></p>`).join('')}
+    <p class="dim" style="font-size:14px;margin:6px 0 0">Two perspectives of the same family event. Neither account replaces the other. Both are preserved in the family archive.</p></div>`;
+}
+function heritageHTML(o: HeritageObjectSeed | undefined): string {
+  if (!o) return '';
+  return `<details class="heritage"><summary>Objects that remember · ${esc(o.name)} ${esc(o.zh)}</summary>
+    <p class="dim">${esc(o.era)} · ${esc(o.holder)}</p>
+    <p style="font-family:var(--serif);font-size:16px;margin:6px 0">${esc(o.passed)}</p>
+    <div class="lab" style="font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#8d4f14;font-weight:600;margin-top:8px">What we still want to know</div>
+    <p class="dim" style="font-size:14px;margin:4px 0">${esc(o.unknown)}</p>
+    ${o.ask.map(q => `<p style="font-family:var(--serif);font-size:15px;border-left:2px solid var(--amb);padding-left:10px;margin:6px 0">${esc(q)}</p>`).join('')}</details>`;
 }
 
 function spreadDraft(b: Book, did: string): { l: string; r: string; lc?: string } {

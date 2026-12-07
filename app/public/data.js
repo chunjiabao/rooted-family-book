@@ -40,16 +40,18 @@ const SCENE_LBL={kampung:'Village home',school:'School',stall:'Market / small bu
 /* ---------- sample film (made up) ---------- */
 const SAMPLE=()=>({id:'sample',sample:true,call:'Ah Ma',name:'Tan Siew Lan',zh:'陈秀兰',born:1945,lang:'Hokkien',place:'Ipoh',photos:{},mem:[['Auntie Mei','She still packs extra kuih for every visitor, even when we say we are full.'],['Cousin Jia Yi','She taught me to count in Hokkien using coins from her purse.'],['Auntie Lin','Every Chinese New Year she wakes up at 4am to make nian gao, and still says it is not enough.']],
  ch:[
- {id:'am1',y:1945,title:'Born as the Japanese left',place:'Ipoh, Perak',scene:'kampung',o:'我妈妈讲，我出世那年，日本兵刚刚走。家里没有米，天天吃 ubi kayu，吃到怕。可是她讲，至少不用再躲了。',en:'My mother said that the year I was born, the Japanese soldiers had just left. There was no rice, so we ate tapioca every day until we were sick of it. But she said at least we didn\'t have to hide anymore.',ms:'Mak saya kata, tahun saya lahir, askar Jepun baru saja pergi. Tak ada beras di rumah, hari-hari makan ubi kayu sampai muak. Tapi dia kata, sekurang-kurangnya tak perlu bersembunyi lagi.',sum:'Ah Ma was born in Ipoh in 1945, just as the Japanese occupation ended. Rice was scarce and the family lived on tapioca, but her mother remembered the relief of no longer having to hide.',people:['Ah Tai'],ask:['What did your mother tell you about the war years?','Where did the family hide during the occupation?'],by:'Jia Hui'},
- {id:'am2',y:1951,title:'Barbed wire around the new village',place:'A New Village, Ipoh',scene:'kampung',o:'打 Emergency 的时候，政府把我们全部搬进新村，四周围都是铁线网。早上出门，马打要检查，连米都不可以多带，怕拿去给山里的人。',en:'During the Emergency, the government moved all of us into a new village with barbed wire all around. Every morning the police checked us at the gate. We couldn\'t even carry extra rice, in case it went to the people in the jungle.',ms:'Masa Darurat, kerajaan pindahkan kami semua ke kampung baru, keliling semuanya dawai berduri. Pagi-pagi nak keluar, mata-mata periksa. Beras pun tak boleh bawa lebih, takut dibawa kepada orang dalam hutan.',sum:'During the Malayan Emergency, Ah Ma\'s family was resettled into a fenced New Village. Police checked everyone at the gate each morning, and even rice was controlled so none could reach the guerrillas in the jungle.',people:['Ah Tai','Ah Hock'],ask:['What was daily life like inside the fence?','Did you make friends in the new village?'],by:'Cousin Jia Yi'},
- {id:'am3',y:1957,title:'Shouting Merdeka at the coffee shop',place:'A kopitiam in Ipoh',scene:'festival',o:'独立那天，大家挤在咖啡店听收音机。东姑喊 "Merdeka!" 七次，我们也跟着喊，喊到喉咙都哑了。',en:'On Independence Day, everyone crowded into the coffee shop to listen to the radio. Tunku shouted "Merdeka!" seven times, and we shouted along until our throats went hoarse.',ms:'Hari Merdeka, semua orang berasak di kedai kopi dengar radio. Tunku laung "Merdeka!" tujuh kali, kami pun ikut laung sampai serak suara.',sum:'On 31 August 1957, twelve-year-old Ah Ma crowded into an Ipoh coffee shop to hear the independence broadcast, shouting "Merdeka!" with everyone until her voice gave out.',people:['Ah Hock'],ask:['Who else was in the coffee shop that day?','What did you hope Merdeka would change?'],by:'Jia Hui'},
- {id:'am4',y:1962,title:'Kuih at the morning market',place:'Pasar Besar Ipoh',scene:'stall',o:'天还没亮就起身做 kuih，一块卖五分钱。全部卖完，才可以回家。',en:'I got up before dawn to make kuih, five cents a piece. Only when everything was sold could I go home.',ms:'Sebelum subuh dah bangun buat kuih, sebiji lima sen. Bila semua habis dijual, barulah boleh balik rumah.',sum:'As a teenager Ah Ma rose before dawn to make kuih and sold them at Pasar Besar Ipoh for five cents each, staying until every piece was gone.',people:['Ah Tai'],ask:['Which kuih sold the fastest?','What did you do on rainy days?'],by:'Auntie Mei'},
- {id:'am5',y:1968,title:'Meeting Ah Kong',place:'Pasar Besar Ipoh',scene:'shophouse',o:'你阿公每天来买 kuih，买到第三十天，才敢跟我讲话。',en:'Your Ah Kong came to buy kuih every day. Only on the thirtieth day did he dare to speak to me.',ms:'Ah Kong kamu datang beli kuih setiap hari. Hari ketiga puluh barulah dia berani bercakap dengan saya.',sum:'Ah Kong bought Ah Ma\'s kuih every day for thirty days before he finally dared to talk to her.',people:['Ah Kong'],ask:['What were his first words to you?','What food was at the wedding?'],by:'Jia Hui'},
- {id:'am6',y:1980,title:'Two bags and three children',place:'Pudu, Kuala Lumpur',scene:'bus',o:'我们坐巴士来吉隆坡，只带了两个箱子，还有三个孩子。第一间屋子在 Pudu，跟别人分租一个房间。',en:'We came to Kuala Lumpur by bus with only two bags and three children. Our first home was in Pudu: one room, shared with another family.',ms:'Kami datang ke Kuala Lumpur naik bas, bawa dua beg dan tiga orang anak saja. Rumah pertama di Pudu, sewa satu bilik dengan keluarga lain.',sum:'In 1980 the family moved to Kuala Lumpur by bus with two bags and three children, starting out in a single rented room in Pudu shared with another family.',people:['Ah Kong','Papa','Auntie Mei','Uncle Wei'],ask:['What was that first room like?','Why did you decide to move to KL?'],by:'Papa'},
- {id:'am7',y:1997,title:'Back to the market',place:'Pudu, Kuala Lumpur',scene:'stall',o:'九七年经济很坏，钱一下子不值钱。你阿公的生意差点关门，我又回去巴刹卖 kuih，一样天还没亮就起身。',en:'In 1997 the economy was very bad and money suddenly lost its value. Your Ah Kong\'s business nearly closed, so I went back to the market to sell kuih, up before dawn just like before.',ms:'Tahun 97 ekonomi teruk, duit tiba-tiba hilang nilai. Perniagaan Ah Kong kamu hampir tutup, jadi saya balik ke pasar jual kuih, sama macam dulu, bangun sebelum subuh.',sum:'When the 1997 Asian financial crisis nearly closed Ah Kong\'s business, Ah Ma went back to selling kuih at the market, rising before dawn just as she had as a girl.',people:['Ah Kong'],ask:['Which kuih sold best that time?','How long did the hard times last?'],by:'Auntie Lin'},
- {id:'am8',y:2020,title:'Seeing their faces again',place:'Cheras, Kuala Lumpur',scene:'today',o:'MCO 的时候，不可以去看孙子。佳慧教我用手机 video call，我看到他们的脸，就哭了。',en:'During the MCO I couldn\'t visit my grandchildren. Jia Hui taught me to video call on my phone. When I saw their faces, I cried.',ms:'Masa PKP, tak boleh pergi jumpa cucu. Jia Hui ajar saya buat video call guna telefon. Bila nampak muka mereka, saya menangis.',sum:'Cut off from her grandchildren during the 2020 MCO, Ah Ma learned to video call from Jia Hui, and cried when she finally saw their faces on the screen.',people:['Jia Hui'],ask:['Who was the first person you called?','What did you cook when you could visit again?'],by:'Jia Hui'},
- {id:'am9',today:true,title:'What she wants us to remember',place:'Cheras, Kuala Lumpur',scene:'today',o:'我这一世没读多少书，但是我的孩子个个都比我好。做人要勤劳，也要懂得感恩。',en:'I didn\'t get much schooling in my life, but every one of my children turned out better than me. Work hard, and never forget to be grateful.',ms:'Seumur hidup saya tak banyak sekolah, tapi anak-anak saya semua lebih baik daripada saya. Rajin bekerja, dan jangan lupa bersyukur.',sum:'Looking back, Ah Ma is proud that all her children did better than she could, and her advice is simple: work hard and be grateful.',people:['Papa','Auntie Mei','Uncle Wei','Auntie Lin','Jia Hui'],ask:['What are you most proud of?','What do you wish you had done?'],by:'Jia Hui'}],
- traits:[{zh:'勤劳',en:'Hardworking',why:'Twice in her life she rose before dawn to sell kuih, as a girl and again in 1997.',cid:'am7'},{zh:'坚强',en:'Quietly strong',why:'She grew up behind barbed wire in a New Village and never complained.',cid:'am2'},{zh:'顾家',en:'Family first',why:'She crossed to KL with two bags so her three children could have more.',cid:'am6'},{zh:'感恩',en:'Grateful',why:'After a whole life, her one piece of advice is gratitude.',cid:'am9'}]});
+{"id":"am1","y":1945,"title":"Born as the Japanese Left","place":"Ipoh, Perak","scene":"kampung","o":"我妈妈讲，我出世那年，日本兵刚刚走。家里没有米，天天吃 ubi kayu，吃到怕。可是她讲，至少不用再躲了。","en":"My mother said that the year I was born, the Japanese soldiers had just left. There was no rice, so we ate tapioca every day until we were sick of it. But she said at least we didn't have to hide anymore.","ms":"Mak saya kata, tahun saya lahir, askar Jepun baru saja pergi. Tak ada beras di rumah, hari-hari makan ubi kayu sampai muak. Tapi dia kata, sekurang-kurangnya tak perlu bersembunyi lagi.","sum":"Ah Ma was born in Ipoh around the end of the Japanese occupation. These are stories her mother passed down: even after the war, food was scarce, and her mother always saved a little rice for tomorrow — a habit learned from the war itself.","people":["Ah Tai (Great-grandma)"],"ask":["What did your mother tell you about the war years?","阿嬷，你还记得曾祖母教你做的第一道菜是什么吗？"],"by":"Jia Hui","eventId":"e_occupation","inherited":true,"context":"malaya-1941"},
+ {"id":"am2","y":1951,"title":"Barbed Wire Around the New Village","place":"A New Village, Ipoh","scene":"kampung","o":"打 Emergency 的时候，政府把我们全部搬进新村，四周围都是铁线网。早上出门，马打要检查，连米都不可以多带，怕拿去给山里的人。","en":"During the Emergency, the government moved all of us into a new village with barbed wire all around. Every morning the police checked us at the gate. We couldn't even carry extra rice, in case it went to the people in the jungle.","ms":"Masa Darurat, kerajaan pindahkan kami semua ke kampung baru, keliling semuanya dawai berduri. Pagi-pagi nak keluar, mata-mata periksa. Beras pun tak boleh bawa lebih, takut dibawa kepada orang dalam hutan.","sum":"When Ah Ma was about six, her family was relocated into a fenced New Village during the Malayan Emergency. To the children it was simply home: the neighbourhood grew lively, and neighbours helped each other.","people":["Ah Tai (Great-grandma)"],"ask":["What was daily life like inside the fence?","Did you make friends in the new village?"],"by":"Cousin Jia Yi","context":"emergency-1951","bg":"During the Malayan Emergency (1948–1960), the Briggs Plan led to the relocation of many rural residents into controlled settlements known as New Villages, particularly from 1950 onwards.","bgSource":"Universiti Malaya — Development of Chinese New Villages","bgUrl":"https://jpmm.um.edu.my/index.php/JCLC/article/view/29320"},
+ {"id":"am3","y":1957,"title":"Shouting Merdeka at the Coffee Shop","place":"A kopitiam in Ipoh","scene":"festival","o":"独立那天，大家挤在咖啡店听收音机。东姑喊 \"Merdeka!\" 七次，我们也跟着喊，喊到喉咙都哑了。","en":"On Independence Day, everyone crowded into the coffee shop to listen to the radio. Tunku shouted \"Merdeka!\" seven times, and we shouted along until our throats went hoarse.","ms":"Hari Merdeka, semua orang berasak di kedai kopi dengar radio. Tunku laung \"Merdeka!\" tujuh kali, kami pun ikut laung sampai serak suara.","sum":"On Merdeka morning 1957, twelve-year-old Ah Ma went with her father to a crowded coffee shop because the family had no radio. What she remembers most is not the flags, but how happy her father seemed that day.","people":["Ah Hock"],"ask":["那时候家里什么时候才买到第一台收音机？","What did you hope Merdeka would change?"],"by":"Jia Hui","obj":"o_radio","bg":"The Federation of Malaya achieved independence on 31 August 1957, with the official declaration at Stadium Merdeka in Kuala Lumpur.","bgSource":"Parliament of Malaysia — History","bgUrl":"https://www.parlimen.gov.my/index.php?action=001&id=31&lang=en&mid=16&modload=content&uweb=dn"},
+ {"id":"am4","y":1962,"title":"Kuih at the Morning Market","place":"Pasar Besar Ipoh","scene":"stall","o":"天还没亮就起身做 kuih，一块卖五分钱。全部卖完，才可以回家。","en":"I got up before dawn to make kuih, five cents a piece. Only when everything was sold could I go home.","ms":"Sebelum subuh dah bangun buat kuih, sebiji lima sen. Bila semua habis dijual, barulah boleh balik rumah.","sum":"At seventeen, Ah Ma helped her mother sell kuih at the morning market. Her mother never measured anything — she taught her to know the dough by touch. This was how Ah Ma first learned that something made with her own hands could support a family.","people":["Ah Tai (Great-grandma)"],"ask":["阿嬷，那时候你们是怎样准备椰浆的？","Which kuih sold the fastest?"],"by":"Auntie Mei","obj":"o_angukuih"},
+ {"id":"am5","y":1968,"title":"Thirty Days of Kuih","place":"Pasar Besar Ipoh","scene":"shophouse","o":"你阿公每天来买 kuih，买到第三十天，才敢跟我讲话。","en":"Your Ah Kong came to buy kuih every day. Only on the thirtieth day did he dare to speak to me.","ms":"Ah Kong kamu datang beli kuih setiap hari. Hari ketiga puluh barulah dia berani bercakap dengan saya.","sum":"Ah Kong was quiet, but he always helped when Ah Ma needed it. They married in 1968 with very little: Ah Ma made extra kuih for nearly a month to save for the wedding, and relatives and friends prepared the food.","people":["Ah Kong"],"ask":["What food was at the wedding?","会不会觉得那时候嫁给他太辛苦？"],"by":"Jia Hui","eventId":"e_marriage","obj":"o_wedding"},
+ {"id":"am6","y":1980,"title":"Two Bags and Three Children","place":"Cheras, Kuala Lumpur","scene":"bus","o":"我们坐巴士来吉隆坡，只带了两个箱子，还有三个孩子。第一间屋子在 Pudu，跟别人分租一个房间。","en":"We came to Kuala Lumpur by bus with only two bags and three children. Our first home was in Pudu: one room, shared with another family.","ms":"Kami datang ke Kuala Lumpur naik bas, bawa dua beg dan tiga orang anak saja. Rumah pertama di Pudu, sewa satu bilik dengan keluarga lain.","sum":"In 1980 the family left Ipoh for Cheras with two bags and three children, hoping for better work and schooling. Ah Ma brought her mother's old kuih mould. Cheras became home because the family made it one, bit by bit.","people":["Ah Kong","Papa","Auntie Mei","Uncle Wei"],"ask":["What was that first room like?","Why did you decide to move to KL?"],"by":"Papa","eventId":"e_move1980","obj":"o_mould","bg":"Malaysia experienced substantial urbanisation and internal migration during this period, with many families moving from smaller towns to the Klang Valley for work and education.","bgSource":"LPPKN — Family migration record","bgUrl":"https://mprh.lppkn.gov.my"},
+ {"id":"am7","y":1997,"title":"Back to the Market","place":"Cheras, Kuala Lumpur","scene":"stall","o":"九七年经济很坏，钱一下子不值钱。你阿公的生意差点关门，我又回去巴刹卖 kuih，一样天还没亮就起身。","en":"In 1997 the economy was very bad and money suddenly lost its value. Your Ah Kong's business nearly closed, so I went back to the market to sell kuih, up before dawn just like before.","ms":"Tahun 97 ekonomi teruk, duit tiba-tiba hilang nilai. Perniagaan Ah Kong kamu hampir tutup, jadi saya balik ke pasar jual kuih, sama macam dulu, bangun sebelum subuh.","sum":"During the 1997–1998 financial crisis, Ah Ma brought out the kuih mould she had carried from Ipoh and began making kuih again. The skills her mother taught her decades earlier helped the family through another hard period.","people":["Ah Kong","Papa"],"ask":["Which kuih sold best that time?","How long did the hard times last?"],"by":"Auntie Lin","eventId":"e_crisis1997","obj":"o_mould","bg":"The Asian Financial Crisis began in 1997 and significantly affected Malaysia's economy during 1997–1998.","bgSource":"Bank Negara Malaysia — 50 Years of Central Banking","bgUrl":"https://www.bnm.gov.my/news-publications/all-news/governors-keynote-address-at-the-ceremony-for-the-50th-anniversary-of-bank-negara-malaysia-50-years-of-central-banking-stability-and-sustainability/"},
+ {"id":"am8","y":2020,"title":"Seeing Their Faces Again","place":"Cheras, Kuala Lumpur","scene":"today","o":"MCO 的时候，不可以去看孙子。佳慧教我用手机 video call，我看到他们的脸，就哭了。","en":"During the MCO I couldn't visit my grandchildren. Jia Hui taught me to video call on my phone. When I saw their faces, I cried.","ms":"Masa PKP, tak boleh pergi jumpa cucu. Jia Hui ajar saya buat video call guna telefon. Bila nampak muka mereka, saya menangis.","sum":"During the pandemic the lively Sundays went quiet. Jia Hui taught Ah Ma to video call; at first everyone laughed because she held the phone too close. What mattered most was that someone still wanted to listen.","people":["Jia Hui"],"ask":["Who was the first person you called?","What did you cook when you could visit again?"],"by":"Jia Hui","link":{"pid":"me","cid":"yo1","label":"Jia Hui remembers the MCO too"},"bg":"Malaysia's initial Movement Control Order began on 18 March 2020.","bgSource":"Ministry of Foreign Affairs, Malaysia — MCO advisory","bgUrl":"https://www.kln.gov.my"},
+ {"id":"am9","today":true,"title":"What She Wants Us to Remember","place":"Cheras, Kuala Lumpur","scene":"today","o":"我这一世没读多少书，但是我的孩子个个都比我好。做人要勤劳，也要懂得感恩。","en":"I didn't get much schooling in my life, but every one of my children turned out better than me. Work hard, and never forget to be grateful.","ms":"Seumur hidup saya tak banyak sekolah, tapi anak-anak saya semua lebih baik daripada saya. Rajin bekerja, dan jangan lupa bersyukur.","sum":"Ah Ma has not done anything extraordinary, she says. She worked, raised children, helped with grandchildren. Her stories will not be found in newspapers or history books — but to the family, they are their story. Ask her while she still remembers.","people":["Papa","Auntie Mei","Uncle Wei","Auntie Lin","Jia Hui"],"ask":["What are you most proud of?","What do you wish you had done?"],"by":"Jia Hui"},
+ {"id":"am1969","y":1969,"title":"The Night We Waited","place":"Ipoh, Perak","scene":"kampung","o":"那一年，阿公去吉隆坡探亲，我还留在怡保。有一天，邻居突然过来告诉我们，吉隆坡发生了很严重的事情，叫我们这几天不要乱跑。那时候没有手机，没有 WhatsApp。想知道一个人平不平安，不是你拿起电话就可以知道的。我们家没有电话，只能等消息。妈妈叫我不要一直站在门口，让我先去煮饭。我哪里吃得下？只要外面有人经过，我就会抬头看，是不是有人带消息回来。隔壁的马来邻居知道阿公不在家，过来问我们还有没有足够的食物。她还跟妈妈说，有什么事情就告诉她，大家互相照顾。后来终于收到消息，说阿公平安。那种感觉，到今天我还是记得。以前我们经历过战争，经历过搬家，也经历过很多不安定的日子。但是我一直希望我的孩子，不需要因为别人的种族或者语言不同，就觉得对方不是自己人。我们住在同一个地方，都是要养家、要生活的人。","en":"When the May 13 incident happened, your grandfather was visiting relatives in Kuala Lumpur while I remained in Ipoh. Without a telephone at home, I could only wait for news of his safety. Our Malay neighbour came to check whether we had enough food. When we finally heard that he was safe, I felt an enormous sense of relief. I hoped our children would grow up understanding that people of different backgrounds could care for one another.","ms":"Ketika peristiwa 13 Mei berlaku, suanda anda melawat saudara di Kuala Lumpur sementara saya kekal di Ipoh. Tanpa telefon di rumah, saya hanya boleh menunggu khabar tentang keselamatannya. Jiran Melayu kami datang menanyakan sama ada kami masih ada makanan. Apabila kami akhirnya mendengar bahawa dia selamat, saya berasa sangat lega.","sum":"A fictional account of May 1969: Ah Ma waited in Ipoh for news of Ah Kong, who was in Kuala Lumpur. The story centres on how ordinary families faced uncertainty and helped one another, not on who hurt whom.","people":["Ah Kong"],"ask":["How did you keep the children calm that week?","Did the neighbours share food?"],"by":"Jia Hui","sample":true,"eventId":"e_may13","context":"malaysia-1969","bg":"The May 13, 1969 incident was a period of communal violence in Kuala Lumpur that led to emergency measures and curfews. It remains a sensitive and significant event in Malaysian history.","bgSource":"The Malaysian Bar — May 13: Truth and Reconciliation","bgUrl":"https://www.malaysianbar.org.my/article/news/legal-and-general-news/general-news/may-13-1969-truth-and-reconciliation"},
+ ],
+ bio:'Mother, kuih maker and keeper of our family\'s traditions.',passedDown:['Traditional kuih','Hokkien expressions','Family values'],wantToAsk:['Who taught you to make nian gao?','What was your first home in Cheras like?'], traits:[{zh:'勤劳',en:'Hardworking',why:'Twice in her life she rose before dawn to sell kuih, as a girl and again in 1997.',cid:'am7'},{zh:'坚强',en:'Quietly strong',why:'She grew up behind barbed wire in a New Village and never complained.',cid:'am2'},{zh:'顾家',en:'Family first',why:'She crossed to KL with two bags so her three children could have more.',cid:'am6'},{zh:'感恩',en:'Grateful',why:'After a whole life, her one piece of advice is gratitude.',cid:'am9'}]});
 const st=(id,y,title,place,scene,o,en,ms,sum,people,ask,by)=>({id,y,title,place,scene,o,en,ms,sum,people,ask,by});
 const P=(id,call,name,zh,born,lang,rel,gen,extra={})=>({id,call,name,zh,born,lang,rel,gen,place:'',photos:{},mem:[],ch:[],traits:[],...extra});
 /* Permanent Lim family portraits (app/public/photos/). Part of the sample family, so Reset demo brings them back.
@@ -120,8 +122,8 @@ function sampleFamily(){const ma=SAMPLE();Object.assign(ma,{rel:'Grandmother',ge
   const c7=ma.ch.find(c=>c.id==='am7');c7.updated=Date.now()-3*864e5;
   c7.convo=[{role:'ai',text:'Ah Ma，九七年那时候，家里怎样了？'},{role:'me',text:c7.o},{role:'ai',text:'哇，又要天还没亮就起身。那时候你卖什么 kuih？'},{role:'me',text:'卖 kuih lapis 和 seri muka。有一天下大雨，我……'}];
   return [ma,
-   P('ahkong','Ah Kong','Lim Ah Kow','林亚九',1942,'Hokkien','Grandfather',-2,{place:'Ipoh',sp:'sample',ch:[{id:'k1',y:1968,title:'Thirty days of kuih',place:'Pasar Besar Ipoh',scene:'stall',o:'我每天去买 kuih，其实不是要吃，是要看她。',en:'I went to buy kuih every day. It was never about the kuih; it was to see her.',ms:'Saya beli kuih setiap hari. Bukan sebab kuih, tapi sebab mahu tengok dia.',sum:'Ah Kong admits the thirty days of kuih were only ever an excuse to see Ah Ma.',people:['Ah Ma'],ask:['What did you finally say to her?'],by:'Papa'}]}),
-   P('papa','Papa','Lim Wei Ming','林伟明',1970,'Cantonese and English','Father',-1,{place:'Kuala Lumpur',par:'sample',sp:'mama',ch:[st('pa1',1988,'Two hundred ringgit and a sore back','Jalan Pudu, Kuala Lumpur','stall','十八岁我喺 Pudu 嘅五金铺做嘢，一个月得两百蚊。搬水泥搬到条腰断咗咁，但係个 tauke 成日请食饭，都几开心。','At eighteen I worked at a hardware shop in Pudu, only two hundred ringgit a month. I carried cement until my back nearly broke, but the boss kept treating us to meals, so it was quite happy.','Umur lapan belas saya kerja di kedai hardware di Pudu, gaji dua ratus ringgit sebulan. Angkat simen sampai sakit pinggang, tapi tauke selalu belanja makan, seronok juga.','Papa\'s first job, at eighteen, was carrying cement at a hardware shop in Pudu for RM200 a month. It was back-breaking, but the boss always fed the workers and he remembers it fondly.',['Ah Ma','Ah Kong'],['What did you buy with your first pay?','What was the tauke like?'],'Jia Hui')]}),
+   P('ahkong','Ah Kong','Lim Ah Kow','林亚九',1942,'Hokkien','Grandfather',-2,{place:'Ipoh',sp:'sample',ch:[{"id":"k1","y":1968,"title":"The Girl at the Morning Market","place":"Pasar Besar Ipoh","scene":"stall","o":"以前我去做工的时候，常常会经过一个巴刹。那里有一个卖糕的女孩，每天很早就到了。别人还没有开档，她已经把糕点排得整整齐齐。那个就是你们阿嬷。我每次买糕，她都以为我是买给一起做工的人。其实有时候，我只是想找一个理由过去。我不太会讲话，也没有什么钱可以买礼物。所以看到她需要帮忙的时候，我就帮她搬东西。下雨的时候，帮她收摊。有什么事情做得到的，就去做。后来我们要结婚，她每天多做糕来存钱。我知道她很辛苦，就尽量多接一些工作。我们年轻的时候，没有想过以后会住什么大屋子，也没有想过要赚很多钱。只想有一个属于自己的家。现在回头看，那个时候我们什么都没有，却敢一起去想以后的生活。","en":"I used to stop at the morning market on my way to work. Your grandmother thought I bought extra kuih for my colleagues, but sometimes I simply wanted an excuse to see her. I did not know how to express my feelings through words, so I helped her whenever I could. When we decided to marry, we both worked a little harder to build a home together.","ms":"Dulu saya selalu lalu di pasar pagi dalam perjalanan ke tempat kerja. Nenek kamu sangka saya beli kuih lebih untuk rakan sekerja, tetapi kadangkala saya hanya ingin ada alasan untuk berjumpa dia. Saya tidak pandai berckap, jadi saya tolong dia sedaya upaya. Ketika kami memutuskan untuk berkahwin, kami sama-sama bekerja lebih keras untuk membina rumah bersama.","sum":"A fictional account of how Ah Kong courted Ah Ma at her kuih stall in 1968: quiet help instead of words, and two young people daring to imagine a life together with very little.","people":["Ah Ma"],"ask":["What did you finally say to her?","How much did a kuih cost back then?"],"by":"Papa","sample":true,"eventId":"e_marriage","obj":"o_wedding","link":{"pid":"sample","cid":"am5","label":"Ah Ma's side of 1968: Thirty Days of Kuih"}},{"id":"k2","y":1969,"title":"Waiting for Word from Home","place":"Kuala Lumpur","scene":"kampung","o":"那时候我刚好去吉隆坡探亲，本来打算过几天就回怡保。后来外面的情况变得不安定，很多店没有开，大家也被要求留在家里面。我最担心的不是自己，是不知道秀兰有没有收到我的消息。那个年代要联系一个人很麻烦。你不知道消息什么时候会传到，也不知道对方有没有听到什么让她担心的事情。我们暂时住在亲戚家，家里有什么食物就一起吃。附近有不同种族的邻居，大家也会互相关心，问有没有什么需要帮忙。等情况慢慢稳定下来，我才终于回到家。秀兰看到我的时候，第一句不是问我外面发生了什么。她问我，你有没有吃饭？我到现在还记得这句话。","en":"I was visiting relatives in Kuala Lumpur when the situation became unsettled in May 1969. My greatest concern was whether Siew Lan knew I was safe. Communication was difficult, and I could only hope that news would reach her. When I finally returned home, the first thing she asked was whether I had eaten. I still remember those words.","ms":"Saya sedang melawat saudara di Kuala Lumpur ketika keadaan menjadi tidak tenteram pada Mei 1969. Kebimbangan terbesar saya ialah sama ada Siew Lan tahu saya selamat. Apabila saya akhirnya pulang, perkara pertama yang dia tanya ialah sama ada saya sudah makan. Saya masih ingat kata-kata itu.","sum":"A fictional account of May 1969 from Ah Kong's side: stranded in Kuala Lumpur, worried that Ah Ma could not reach him. Back home, her first question was whether he had eaten.","people":["Ah Ma"],"ask":["How did you finally get home?","How long were you away?"],"by":"Jia Hui","sample":true,"eventId":"e_may13","context":"malaysia-1969","link":{"pid":"sample","cid":"am1969","label":"Ah Ma's side of May 1969: The Night We Waited"}}]}),
+   P('papa','Papa','Lim Wei Ming','林伟明',1970,'Cantonese and English','Father',-1,{place:'Kuala Lumpur',par:'sample',sp:'mama',ch:[{"id":"pa1997","y":1997,"title":"The First Salary","place":"Cheras, Kuala Lumpur","scene":"stall","o":"九七年的时候，我出来工作已经有几年了。原本以为只要努力工作，以后的生活就会越来越好。后来经济突然变差，才知道有些事情不是你一个人努力就可以控制的。那段时间，我开始注意到妈妈又在做糕了。小时候觉得妈妈做糕是很普通的事情，回家看到桌上有东西吃，还会嫌每天都是差不多的东西。长大以后才知道，她每天比我们早几个小时起床，不是因为她喜欢那么早起来，而是因为家里需要她。有一次发薪水，我留下一点给自己搭车吃饭，剩下的拿给妈妈。她不要，说你自己收着，以后还有很多东西需要用钱。最后她还是收了一点，说帮我存起来。我以前一直以为，长大赚钱以后，就可以开始照顾父母。后来才发现，即使我们已经出来工作了，他们还是用自己的方式在照顾我们。","en":"During the financial crisis, I noticed that my mother had started making kuih again. As a child, I had taken her cooking for granted. Only after entering the working world did I understand how much effort went into supporting our family. When I tried to give her part of my salary, she insisted that I save it for my own future. Even as adults, we were still being cared for in her own quiet way.","ms":"Semasa krisis kewangan, saya perasan ibu saya mula membuat kuih lagi. Sebagai kanak-kanak, saya menganggap masakan dia sebagai sesuatu yang biasa. Apabila saya cuba memberikan sebahagian gaji saya kepada dia, dia enggan menerimanya dan menyuruh saya menjimaknya untuk masa depan saya.","sum":"A fictional account of 1997 from Papa's side: watching his mother quietly return to kuih-making during the crisis, and realising that parents never stop caring for their children, even when the children have grown.","people":["Ah Ma"],"ask":["妈，那时候你为什么不肯收我的薪水？","Did the kuih business really help that much?"],"by":"Jia Hui","sample":true,"eventId":"e_crisis1997","obj":"o_mould","link":{"pid":"sample","cid":"am7","label":"Ah Ma's side of 1997: Back to the Market"}},{"id":"pa1","y":1988,"title":"Two hundred ringgit and a sore back","place":"Jalan Pudu, Kuala Lumpur","scene":"stall","o":"十八岁我喺 Pudu 嘅五金铺做嘢，一个月得两百蚊。搬水泥搬到条腰断咗咁，但係个 tauke 成日请食饭，都几开心。","en":"At eighteen I worked at a hardware shop in Pudu, only two hundred ringgit a month. I carried cement until my back nearly broke, but the boss kept treating us to meals, so it was quite happy.","ms":"Umur lapan belas saya kerja di kedai hardware di Pudu, gaji dua ratus ringgit sebulan. Angkat simen sampai sakit pinggang, tapi tauke selalu belanja makan, seronok juga.","sum":"Papa's first job, at eighteen, was carrying cement at a hardware shop in Pudu for RM200 a month. It was back-breaking, but the boss always fed the workers and he remembers it fondly.","people":["Ah Ma","Ah Kong"],"ask":["What did you buy with your first pay?","What was the tauke like?"],"by":"Jia Hui"}]}),
    P('mama','Mama','Wong Pei Shan','黄佩珊',1973,'Cantonese','Mother',-1,{place:'Kuala Lumpur',sp:'papa',user:'u_mama',ch:[st('mm1',1996,'Lost on purpose at the pasar malam','SS2, Petaling Jaya','shophouse','嗰晚喺 pasar malam，你爸帮我拎晒啲嘢，仲扮唔识路，要我带佢出去。后尾先知佢住隔离条街！','That night at the pasar malam, your Papa carried all my things, then pretended not to know the way so I had to lead him out. Only later I found out he lived on the next street!','Malam itu di pasar malam, ayah kamu tolong bawa semua barang saya, lepas itu buat-buat tak tahu jalan supaya saya bawa dia keluar. Lepas itu baru tahu dia tinggal di jalan sebelah!','Mama met Papa at the SS2 pasar malam. He carried her shopping and pretended to be lost so she would walk him out, though he actually lived one street away.',['Papa'],['What did you buy that night?','When did you find out he was pretending?'],'Xin Yi')]}),
    P('mei','Auntie Mei','Lim Mei Ling','林美玲',1972,'Mandarin','Aunt',-1,{place:'Kuala Lumpur',par:'sample',sp:'chong',ch:[st('me1',1990,'Typing class after the night shift','Sungai Way, Petaling Jaya','factory','白天在电子厂做 shift，晚上还去读 typing 班。很累咯，可是我跟自己讲，有一天一定要坐 office，吹冷气。','In the day I worked shifts at the electronics factory, and at night I went to typing class. So tiring, but I told myself one day I must sit in an office with air-con.','Siang saya kerja syif di kilang elektronik, malam pergi kelas menaip pula. Penat sangat, tapi saya cakap dengan diri sendiri, satu hari nanti mesti duduk pejabat, ada aircond.','At eighteen Auntie Mei worked shifts at an electronics factory and took typing classes at night, determined to one day work in an air-conditioned office.',['Ah Ma'],['Did you get the office job?','Who did you go to class with?'],'Cousin Jia Yi')]}),
    P('chong','Uncle Chong','Chong Kok Wai','张国伟',1970,'Hakka and Manglish','Uncle',-1,{place:'Seremban',sp:'mei',ch:[st('ch1',1999,'Curry puffs from Tapah','North-South Highway','bus','Last time I drive lorry outstation, Penang to JB, sleep inside the lorry also got. Every time stop at Tapah, sure must tapau curry puff for Mei, if not kena scolding.','Back then I drove a lorry out of town, Penang to JB, and sometimes even slept in the lorry. Every time I stopped at Tapah I had to take away curry puffs for Mei, or I would get scolded.','Dulu saya bawa lori ke luar kawasan, Penang ke JB, kadang-kadang tidur dalam lori pun ada. Setiap kali berhenti di Tapah, mesti bungkus karipap untuk Mei, kalau tidak kena marah.','Uncle Chong spent years driving a lorry up and down the North-South Highway, sometimes sleeping in the cab. He never forgot to bring Auntie Mei curry puffs from Tapah.',['Auntie Mei'],['What was the longest trip you ever drove?','How did you meet Auntie Mei?'],'Cousin Jia Yi')]}),
@@ -129,11 +131,198 @@ function sampleFamily(){const ma=SAMPLE();Object.assign(ma,{rel:'Grandmother',ge
    P('huimin','Auntie Hui Min','Lee Hui Min','李慧敏',1978,'English and Bahasa Melayu','Aunt',-1,{place:'Melaka',sp:'wei',ch:[st('hm1',1988,'Nenek\'s Nyonya kitchen','Jalan Tun Tan Cheng Lock, Melaka','kampung','My nenek is Nyonya, so her kitchen all campur: Malay, Hokkien, English. She always say, "Hui Min ah, buat kuih kena sabar, cannot cincai one."','My grandmother is Nyonya, so in her kitchen everything was mixed: Malay, Hokkien, English. She always said, "Hui Min, making kuih takes patience, you can\'t just do it anyhow."','Nenek saya orang Nyonya, jadi dalam dapur dia semua bahasa bercampur: Melayu, Hokkien, English. Dia selalu cakap, "Hui Min, buat kuih kena sabar, tak boleh buat sambil lewa."','Auntie Hui Min grew up in her Nyonya grandmother\'s kitchen in Melaka, where Malay, Hokkien and English mixed freely, and learned that good kuih needs patience.',['Nenek'],['What was the first kuih you learned to make?','How did you meet Uncle Wei?'],'Cousin Kai Xuan')]}),
    P('lin','Auntie Lin','Lim Siew Lin','林秀玲',1982,'Mandarin and Bahasa Melayu','Aunt',-1,{place:'Kuala Lumpur',par:'sample',sp:'tan',ch:[{id:'l1',y:1992,title:'Folding kuih for Chinese New Year',place:'Pudu, Kuala Lumpur',scene:'festival',o:'我是家里唯一在吉隆坡出世的。每年新年，阿嬷叫我帮忙包 kuih，包不好看也没关系，她说有心就好。',en:'I am the only one in the family born in KL. Every Chinese New Year, Ma asked me to help fold kuih. Even if mine looked ugly, she said what matters is the heart.',ms:'Saya satu-satunya dalam keluarga yang lahir di KL. Setiap Tahun Baru Cina, Mak minta saya tolong lipat kuih. Walaupun tak cantik, dia kata yang penting ikhlas.',sum:'Auntie Lin, the youngest and the only child born in KL, helped Ah Ma fold kuih every Chinese New Year. Ah Ma never minded how they looked; she said the heart was what counted.',people:['Ah Ma','Auntie Mei'],ask:['Which kuih was the hardest to fold?','Who ate the most during New Year?'],by:'Auntie Lin'}]}),
    P('tan','Uncle Tan','Tan Boon Keat','陈文杰',1980,'Hokkien and English','Uncle',-1,{place:'Penang',sp:'lin',ch:[st('tn1',2006,'The upside-down ang pow','Cheras, Kuala Lumpur','festival','第一次去 Lin 家拜年，我紧张到 ang pow 都拿反。阿嬷看了我很久，然后讲："会吃就好，来，甲饭。"','The first time I visited Lin\'s family for Chinese New Year, I was so nervous I handed over the ang pow upside down. Ah Ma looked at me for a long time, then said: "As long as you can eat, good. Come, eat."','Kali pertama saya pergi beraya Tahun Baru Cina di rumah keluarga Lin, saya gemuruh sampai hulur ang pow terbalik. Ah Ma pandang saya lama-lama, lepas itu dia kata: "Asal pandai makan, okay. Mari, makan."','On his first Chinese New Year visit to Auntie Lin\'s family, Uncle Tan was so nervous he handed Ah Ma his ang pow upside down. She studied him, then simply told him to come and eat.',['Auntie Lin','Ah Ma'],['What did Ah Ma cook that day?','When did you know you were accepted?'],'Cousin Ethan')]}),
-   P('me','Jia Hui','Lim Jia Hui','林佳慧',2004,'English and Mandarin','You',0,{place:'Kuala Lumpur',par:'papa',user:'u_jh',ch:[st('yo1',2020,'Kicked out of Zoom every day','Cheras, Kuala Lumpur','school','MCO time all online class, my wifi so lousy, kena kick out of Zoom every day. Ah Ma think I talking to the laptop for fun, keep asking me "you makan already or not?"','During the MCO everything was online classes, and my wifi was so bad I got kicked out of Zoom every day. Ah Ma thought I was talking to the laptop for fun and kept asking, "Have you eaten yet?"','Masa PKP semua kelas dalam talian, wifi saya teruk sangat, setiap hari terkeluar dari Zoom. Ah Ma ingat saya bercakap dengan laptop saja-saja, asyik tanya "dah makan ke belum?"','During the 2020 lockdown you studied online with terrible wifi, getting dropped from Zoom daily, while Ah Ma kept checking whether you had eaten.',['Ah Ma'],['What did you miss most about school?','What did Ah Ma cook during the MCO?'],'Jia Hui')]}),
+   P('me','Jia Hui','Lim Jia Hui','林佳慧',2004,'English and Mandarin','You',0,{place:'Kuala Lumpur',par:'papa',user:'u_jh',ch:[{"id":"yo2026","y":2026,"title":"The Things I Never Asked","place":"Cheras, Kuala Lumpur","scene":"today","o":"从小到大，我一直以为我很了解阿嬷。我知道她喜欢煮什么，知道她不喜欢我们浪费食物，也知道每次离开她家，她一定会拿一些东西叫我们带回去。但是有一天，我突然发现，我根本不知道她年轻的时候是什么样子的。不知道她第一次做工是几岁，不知道她跟阿公怎样认识，也不知道为什么我们一家人会从怡保搬到吉隆坡。有些事情我问爸爸，他也说不太清楚。我以前觉得这些问题以后有机会再问就好了。可是每个人都在忙，阿嬷也一年一年变老。有一天，我拿了一张旧照片去问她。她看了很久，突然开始讲照片里面的人，还告诉我很多以前没有听过的事情。原来我们家里面，有那么多故事是我不知道的。我不想等到以后，只剩下一张照片，却没有人可以告诉我照片里面发生了什么。所以我想从现在开始，慢慢把这些故事留下来。","en":"Growing up, I thought I knew my grandmother well. I knew what she liked to cook and how she always packed food for us to take home. But I realised I knew very little about the person she was before becoming my grandmother. One day, I showed her an old photograph, and she began telling me stories I had never heard before. I did not want to reach a point where all we had left were photographs without anyone to explain them. So I decided to start preserving our family's memories, one conversation at a time.","ms":"Sejak kecil saya fikir saya mengenali nenek saya dengan baik. Tetapi satu hari, apabila saya menunjukkan sepucuk foto lama, dia mula bercerita tentang perkara yang tidak pernah saya dengar. Saya tidak mung sampai satu hari tinggal foto sahaja tanpa sesiapa yang boleh menjelaskannya. Jadi saya memutuskan untuk mula menyimpan kenangan keluarga kami, satu perbualan pada satu masa.","sum":"A fictional account of why Jia Hui started Rooted: a realisation that she barely knew her grandmother's younger self, and a decision to preserve the family's memories one conversation at a time.","people":["Ah Ma"],"ask":["What do you most want to ask Ah Ma?","Which photograph would you show her first?"],"by":"Jia Hui","sample":true,"eventId":"e_marriage"},{"id":"yo1","y":2020,"title":"Kicked out of Zoom every day","place":"Cheras, Kuala Lumpur","scene":"school","o":"MCO time all online class, my wifi so lousy, kena kick out of Zoom every day. Ah Ma think I talking to the laptop for fun, keep asking me \"you makan already or not?\"","en":"During the MCO everything was online classes, and my wifi was so bad I got kicked out of Zoom every day. Ah Ma thought I was talking to the laptop for fun and kept asking, \"Have you eaten yet?\"","ms":"Masa PKP semua kelas dalam talian, wifi saya teruk sangat, setiap hari terkeluar dari Zoom. Ah Ma ingat saya bercakap dengan laptop saja-saja, asyik tanya \"dah makan ke belum?\"","sum":"During the 2020 lockdown you studied online with terrible wifi, getting dropped from Zoom daily, while Ah Ma kept checking whether you had eaten.","people":["Ah Ma"],"ask":["What did you miss most about school?","What did Ah Ma cook during the MCO?"],"by":"Jia Hui"}]}),
    P('xinyi','Xin Yi','Lim Xin Yi','林欣怡',2009,'English and Mandarin','Sibling',0,{place:'Kuala Lumpur',par:'papa',ch:[st('xy1',2023,'Trumpet, stage fright and a shaky video','SMK in Cheras, Kuala Lumpur','school','I play trumpet for the school band. Concert day I so scared until stomach pain, but Papa Mama sit front row. Papa record the whole thing on his phone, shaky until cannot watch, haha.','I play the trumpet in the school band. On concert day I was so scared I had a stomach ache, but Papa and Mama sat in the front row. Papa recorded everything on his phone, so shaky you can\'t watch it.','Saya main trompet dalam band sekolah. Hari konsert saya takut sampai sakit perut, tapi Papa dan Mama duduk barisan depan. Papa rakam semua guna telefon, goyang sampai tak boleh tengok, haha.','Xin Yi was terrified before her first school band concert, but Papa and Mama were in the front row, with Papa filming the whole thing on a very shaky phone.',['Papa','Mama'],['What song did the band play?','Why did you choose the trumpet?'],'Xin Yi')]}),
    P('jiayi','Cousin Jia Yi','Chong Jia Yi','张佳仪',2001,'Mandarin and English','Cousin',0,{place:'Petaling Jaya',par:'mei',ch:[st('jy1',2019,'Two hours that felt like overseas','UTAR, Kampar','bus','我去 Kampar 读大学那天，我妈哭到好像我要去 oversea 酱。其实开车才两个钟头罢了，我爸还一直讲 "okay what, can balik every weekend"。','The day I left for university in Kampar, my mum cried as if I was going overseas. It\'s only a two-hour drive, and my dad kept saying, "It\'s fine, you can come back every weekend."','Hari saya pergi ke Kampar untuk masuk universiti, mak saya menangis macam saya nak pergi luar negara. Padahal dua jam saja memandu, ayah saya asyik cakap "okay apa, boleh balik setiap hujung minggu."','When Jia Yi left for university in Kampar, Auntie Mei cried as if she were going abroad, while Uncle Chong reminded everyone it was only a two-hour drive.',['Auntie Mei','Uncle Chong'],['What did you pack that you never used?','Did you balik every weekend?'],'Cousin Jia Yi')]}),
    P('kx','Cousin Kai Xuan','Lim Kai Xuan','林楷轩',2007,'Cantonese and English','Cousin',0,{place:'Kuala Lumpur',par:'wei',ch:[st('kx1',2023,'Futsal, then mamak till midnight','Taman Connaught, Cheras','festival','Every Friday night futsal with the geng. Lose also never mind lah, after that sure lepak at mamak, teh tarik with roti telur until midnight. Best gila.','Every Friday night it is futsal with the gang. Losing doesn\'t matter, because afterwards we always hang out at the mamak, teh tarik and roti telur until midnight. The best.','Setiap malam Jumaat main futsal dengan geng. Kalah pun tak apa, lepas itu mesti lepak mamak, teh tarik dengan roti telur sampai tengah malam. Best gila.','Kai Xuan\'s Friday nights are futsal with his friends, win or lose, followed by teh tarik and roti telur at the mamak until midnight.',['Uncle Wei'],['Who is the best player in your geng?','What does your mum say when you come home late?'],'Cousin Kai Xuan')]}),
    P('ethan','Cousin Ethan','Tan Jun Hao (Ethan)','陈俊豪',2013,'English and Hokkien','Cousin',0,{place:'Kuala Lumpur',par:'lin',ch:[st('et1',2024,'Still Ipoh?!','North-South Highway to Penang','bus','Every holiday we balik kampung to Penang to see my Penang Ah Ma. Jam until five hours! I sleep, wake up, ask Daddy where already, he say "Ipoh only". Walao.','Every holiday we go back to Penang to see my other Ah Ma. The jam lasts five hours! I fell asleep, woke up, asked Daddy where we were, and he said, "Only Ipoh." Unbelievable.','Setiap cuti kami balik kampung ke Penang jumpa Ah Ma sebelah ayah. Jem sampai lima jam! Saya tidur, bangun, tanya Daddy dah sampai mana, dia cakap "baru Ipoh". Aduh.','Ethan dreads the holiday drive to his father\'s family in Penang: five hours of jams, and when he wakes up from a nap they have only reached Ipoh.',['Uncle Tan','Auntie Lin'],['What do you eat first when you reach Penang?','What games do you play in the car?'],'Cousin Ethan')]})].map(x=>(x.linked=true,Object.assign(x,LIM_PHOTOS[x.id]),x))}
+
+/* Connected family events: stories sharing an eventId describe the same event
+   from different perspectives. Neither account replaces the other. */
+const EVENTS={
+ "e_occupation": {
+  "title": "The Japanese occupation and its aftermath",
+  "year": "1941–1945"
+ },
+ "e_marriage": {
+  "title": "Ah Ma and Ah Kong's marriage",
+  "year": "1968"
+ },
+ "e_may13": {
+  "title": "The May 13 incident",
+  "year": "May 1969"
+ },
+ "e_move1980": {
+  "title": "The family's move from Ipoh to Cheras",
+  "year": "1980"
+ },
+ "e_crisis1997": {
+  "title": "The Asian financial crisis",
+  "year": "1997–1998"
+ }
+};
+/* Objects That Remember — seeded heritage cards. Missing details are marked as
+   unknown, with suggested questions instead of invented answers. */
+const HERITAGE_OBJECTS=[
+ {
+  "id": "o_bracelet",
+  "name": "The Silver Bracelet",
+  "zh": "银手镯",
+  "era": "1941 → passed to Ah Ma",
+  "holder": "Great-grandma 陈美莲",
+  "storyIds": [
+   "sample_wartime_1941",
+   "am1"
+  ],
+  "passed": "Carried through the Japanese occupation by Great-grandma, who never sold it. She later passed it down to Ah Ma.",
+  "unknown": "The records do not say who made the bracelet, or who holds it today.",
+  "ask": [
+   "阿嬷，那个银手镯现在还在吗？",
+   "Who keeps the silver bracelet now?"
+  ]
+ },
+ {
+  "id": "o_mould",
+  "name": "The Wooden Kuih Mould",
+  "zh": "木制糕模",
+  "era": "1962 → 1980 → 1997",
+  "holder": "Ah Ma 陈秀兰",
+  "storyIds": [
+   "am4",
+   "am6",
+   "am7",
+   "pa1"
+  ],
+  "passed": "Great-grandma taught Ah Ma to use it in Ipoh in 1962. Ah Ma insisted on carrying it to Cheras in 1980, and brought it out again during the 1997 crisis.",
+  "unknown": "How old the mould is, and whether it was bought or given, has not been recorded.",
+  "ask": [
+   "阿嬷，这个糕模是外婆买给你的，还是别人送的？",
+   "Who else has learned to use the kuih mould?"
+  ]
+ },
+ {
+  "id": "o_radio",
+  "name": "The Coffee Shop Radio",
+  "zh": "收音机",
+  "era": "1957 · Merdeka",
+  "holder": "The Ipoh coffee shop",
+  "storyIds": [
+   "am3"
+  ],
+  "passed": "Not a family object, but the radio in the kopitiam is how the family first heard the news of independence.",
+  "unknown": "When the family bought their own radio has not been recorded.",
+  "ask": [
+   "那时候家里什么时候才买到第一台收音机？",
+   "What programmes did the family listen to?"
+  ]
+ },
+ {
+  "id": "o_wedding",
+  "name": "The Wedding Photograph",
+  "zh": "结婚照",
+  "era": "1968",
+  "holder": "Ah Ma & Ah Kong",
+  "storyIds": [
+   "am5",
+   "k1"
+  ],
+  "passed": "Kept by Ah Ma and Ah Kong since their simple 1968 wedding in Ipoh. The same photograph holds two different tellings.",
+  "unknown": "Who took the photograph, and who else appears in it, has not been recorded.",
+  "ask": [
+   "照片里还有谁？",
+   "What do you remember about that day?"
+  ]
+ },
+ {
+  "id": "o_angukuih",
+  "name": "Traditional Ang Ku Kuih Preparation",
+  "zh": "红龟糕做法",
+  "era": "1962 → today",
+  "holder": "Great-grandma → Ah Ma",
+  "storyIds": [
+   "am4",
+   "am7"
+  ],
+  "passed": "A family recipe learned through observation, touch and practice, passed from Great-grandma to Ah Ma.",
+  "unknown": "Ingredient quantities, the filling preparation and the steaming duration are still unknown — no complete recipe exists yet, and none is invented here.",
+  "ask": [
+   "阿嬷，糯米皮要揉到什么程度才算好？",
+   "How long do you steam the kuih?",
+   "What goes inside the filling?"
+  ]
+ }
+];
+/* Sample family questions, seeded so the demo shows them without a server.
+   Answered ones point at the story chapter that answers them. */
+const SAMPLE_QUESTIONS=[
+ {
+  "id": "sq_bracelet",
+  "book": "b_lim",
+  "person": "sample",
+  "text": "阿嬷，那个银手镯现在还在吗？",
+  "by": "Jia Hui",
+  "status": "pending"
+ },
+ {
+  "id": "sq_angku",
+  "book": "b_lim",
+  "person": "sample",
+  "text": "Can you teach me how to make ang ku kuih?",
+  "by": "Xin Yi",
+  "status": "pending"
+ },
+ {
+  "id": "sq_move",
+  "book": "b_lim",
+  "person": "sample",
+  "text": "妈，你那时候为什么决定跟爸爸搬来 KL？",
+  "by": "Papa",
+  "status": "answered",
+  "answerCid": "am6"
+ },
+ {
+  "id": "sq_firstmeet",
+  "book": "b_lim",
+  "person": "ahkong",
+  "text": "爸，你第一次见到妈妈的时候是什么样子的？",
+  "by": "Auntie Mei",
+  "status": "answered",
+  "answerCid": "k1"
+ },
+ {
+  "id": "sq_newvillage",
+  "book": "b_lim",
+  "person": "sample",
+  "text": "为什么以前的人要搬进新村？",
+  "by": "Cousin Jia Yi",
+  "status": "answered",
+  "answerCid": "am2"
+ },
+ {
+  "id": "sq_telephone",
+  "book": "b_lim",
+  "person": "ahkong",
+  "text": "What was life like before everyone had a telephone?",
+  "by": "Cousin Ethan",
+  "status": "pending"
+ },
+ {
+  "id": "sq_hokkien",
+  "book": "b_lim",
+  "person": "sample",
+  "text": "有没有一句福建话，是你妈妈以前常常跟你讲的？",
+  "by": "Jia Hui",
+  "status": "pending"
+ },
+ {
+  "id": "sq_niangao",
+  "book": "b_lim",
+  "person": "sample",
+  "text": "以前做年糕的手艺是谁教你的？",
+  "by": "Auntie Lin",
+  "status": "pending"
+ }
+];
 function wongFamily(){return [
    P('gg','Gong Gong','Wong Ah Seng','黄亚成',1944,'Cantonese and Manglish','Grandfather',-2,{place:'Kampar',sp:'pp',ch:[st('gg1',1962,'Knee-deep at the tin mine','Kampar, Perak','factory','Last time I work at the tin mine in Kampar, 1962 I only fifteen. Very hot, water until here, knee. My boss call me "budak kecil" because I so skinny. All the money I give my mother.','Back then I worked at the tin mine in Kampar. In 1962 I was only fifteen. Very hot, the water came up to my knees. My boss called me "little boy" because I was so skinny. I gave all my pay to my mother.','Dulu saya kerja di lombong bijih timah di Kampar. Tahun 1962 saya baru lima belas tahun. Panas sangat, air sampai lutut. Bos panggil saya "budak kecil" sebab saya kurus sangat. Semua duit saya bagi mak saya.','At fifteen, Gong Gong worked knee-deep in water at a Kampar tin mine. His boss teased him for being skinny, and he handed every cent of his pay to his mother.',['His mother'],['What did you eat at the mine?','How long did you work there?'],'Jia Hui')]}),
    P('pp','Por Por','Chan Mui Ying','陈美英',1948,'Cantonese','Grandmother',-2,{place:'Kampar',sp:'gg',ch:[st('pp1',1970,'Lunch in a tiffin carrier','Kampar town','stall','你公公开脚车铺，得一张台摆喺 kopitiam 门口。我日日带 tiffin 去畀佢食，落雨都去。','Your Gong Gong opened a bicycle repair shop, just one table outside the kopitiam. Every day I brought him lunch in a tiffin carrier, even when it rained.','Gong Gong kamu buka kedai baiki basikal, satu meja saja di depan kopitiam. Setiap hari saya bawa makan tengah hari dalam mangkuk tingkat, hujan pun saya pergi.','When Gong Gong started his bicycle repair business at a single table outside a Kampar kopitiam, Por Por brought him lunch in a tiffin carrier every day, rain or shine.',['Gong Gong'],['What did you usually cook for him?','How did the shop grow?'],'Mama')]}),
@@ -158,3 +347,5 @@ function mini(k,lit){const w=lit?'#f2c98a':'#2a231d',d='#0d0b09';
    festival:`${[0,1,2,3,4].map(i=>`<circle cx="${-56+i*28}" cy="${-62+Math.abs(i-2)*6}" r="7" fill="#c9774f"/>`).join('')}<path d="M-70 -72 Q0 -54 70 -72" stroke="${d}" fill="none" stroke-width="2"/><rect x="-60" y="-40" width="120" height="40" fill="${d}"/>`,
    today:`<rect x="-56" y="-50" width="112" height="50" fill="${d}"/><path d="M-66 -48 L0 -86 L66 -48Z" fill="${d}"/><rect x="-36" y="-38" width="20" height="18" fill="#f2c98a"/><rect x="16" y="-38" width="20" height="18" fill="#f2c98a"/>`,
    generic:`<rect x="-3" y="-40" width="6" height="40" fill="${d}"/><circle cx="0" cy="-58" r="26" fill="${d}"/>`};return M[k]||M.generic}
+/* Expose shared datasets to the app and other scripts (legacy global mode). */
+window.ROOTED_SAMPLE_DATA = { EVENTS, HERITAGE_OBJECTS, SAMPLE_QUESTIONS };

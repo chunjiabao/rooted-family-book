@@ -5,6 +5,7 @@ import { APP, esc, pById, state, spreads } from '../lib/store';
 import { loadDrafts } from '../lib/drafts';
 import { useUi } from '../lib/ui';
 import { TopicChoices } from './TopicChoices';
+import * as demoData from '../data/demoData';
 import type { Book, Draft, Question } from '../types';
 
 function Navigation({ book, active }: { book: Book; active?: string }) {
@@ -18,6 +19,26 @@ function Navigation({ book, active }: { book: Book; active?: string }) {
   );
 }
 
+/* Sample questions, seeded so the demo shows them without a server. Answered
+   samples link to the book chapter that answers them. */
+function sampleQuestionsFor(book: Book): Question[] {
+  const { SAMPLE_QUESTIONS } = demoData;
+  const out: Question[] = [];
+  for (const q of SAMPLE_QUESTIONS) {
+    if (q.book !== book.id) continue;
+    const person = pById(book, q.person);
+    if (!person) continue;
+    let answerStory: string | undefined = q.answerStory;
+    if (answerStory) {
+      const cid = answerStory;
+      const i = spreads(book).findIndex(s => s.k === 'ch' && s.pid === q.person && s.cid === cid);
+      answerStory = i >= 0 ? `ch:${i}` : undefined;
+    }
+    out.push({ id: q.id, book: q.book, person: q.person, text: q.text, by: q.by, status: q.status, sample: true, answerStory });
+  }
+  return out;
+}
+
 export function draftLink(book: Book, draft: Draft) {
   return `#/book/${book.id}/${spreads(book).findIndex(s => s.did === draft.id)}`;
 }
@@ -25,6 +46,7 @@ export function draftLink(book: Book, draft: Draft) {
 function QuestionRow({ book, q, onAnswer, onType, onReopen }: { book: Book; q: Question; onAnswer: (q: Question) => void; onType: (q: Question) => void; onReopen?: (q: Question) => void }) {
   const person = pById(book, q.person);
   const draft = (APP.drafts[book.id] || []).find(d => d.id === q.answerStory && d.status === 'published');
+  const sampleCh = q.answerStory && q.answerStory.startsWith('ch:') ? Number(q.answerStory.slice(3)) : null;
   if (!person) return null;
   return (
     <article className="question-row">
@@ -32,6 +54,7 @@ function QuestionRow({ book, q, onAnswer, onType, onReopen }: { book: Book; q: Q
       <h3 data-i18n-skip>{esc(q.text)}</h3>
       <div className="archive-actions">
         {draft ? <a className="btn sm" href={draftLink(book, draft)}>Read and listen to the answer</a>
+          : sampleCh !== null && sampleCh >= 0 ? <a className="btn sm" href={`#/book/${book.id}/${sampleCh}`}>Read the story that answers this</a>
           : <>
             <button className="btn sm amb" onClick={() => onAnswer(q)}>Record an answer</button>
             <button className="btn sm" onClick={() => onType(q)}>Write an answer</button>
@@ -55,7 +78,11 @@ export function Questions({ bid, onRecordAnswer }: { bid?: string; onRecordAnswe
 
   useEffect(() => {
     if (!book) return;
-    api('/api/questions?book=' + encodeURIComponent(book.id)).then(qs => { setQuestions(qs); return loadDrafts(book.id); }).then(() => setTick(x => x + 1)).catch(e => setError(e.message));
+    api('/api/questions?book=' + encodeURIComponent(book.id)).then(qs => { setQuestions(qs); return loadDrafts(book.id); }).then(() => setTick(x => x + 1)).catch(() => {
+      // No server (or server error): show the seeded sample questions so the demo still works.
+      setQuestions(sampleQuestionsFor(book));
+      setError('');
+    });
   }, [book?.id]);
 
   if (!book) return <p className="dim">No book selected.</p>;

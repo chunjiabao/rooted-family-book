@@ -8,14 +8,18 @@ export function parseStories(file) {
   const blocks = md.split(/^## /m).slice(1);
   for (const b of blocks) {
     const lines = b.split('\n');
-    const head = lines[0].trim();               // "am1 · 1945 · Born as the Japanese left · Ipoh"
+    const head = lines[0].trim();               // "am1 · 1945 · Born as the Japanese Left · Ipoh"
     const parts = head.split('·').map(s => s.trim());
     const id = parts[0];
     if (!/^am\d+$/.test(id)) continue;
     const yearRaw = parts[1] || '';
     const paras = lines.slice(1).join('\n').split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
-    const original = paras.find(p => /[㐀-鿿]/.test(p)) || '';
-    const en = paras.find(p => p !== original) || '';
+    // Multi-paragraph entries: keep every Chinese paragraph as the 原文, every
+    // non-Chinese paragraph as the English translation, in order.
+    const zhParas = paras.filter(p => /[㐀-鿿]/.test(p));
+    const otherParas = paras.filter(p => !/[㐀-鿿]/.test(p));
+    const original = zhParas.join('\n\n');
+    const en = otherParas.join('\n\n');
     stories.push({
       id,
       year: /^\d{4}$/.test(yearRaw) ? Number(yearRaw) : null,

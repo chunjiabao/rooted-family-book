@@ -106,6 +106,14 @@ function App() {
       }
       const me = b.films.find(f => f.id === 'me');
       const yo = me && me.ch.find(c => c.id === 'yo1'); if (yo && ma) yo.link = { pid: 'sample', cid: 'am8', label: "Ah Ma's side of 2020: Seeing their faces again" };
+      const kong = b.films.find(f => f.id === 'ahkong');
+      const k1 = kong && kong.ch.find(c => c.id === 'k1'); if (k1 && ma) k1.link = { pid: 'sample', cid: 'am5', label: "Ah Ma's side of 1968: Thirty Days of Kuih" };
+      const k2 = kong && kong.ch.find(c => c.id === 'k2'); if (k2 && ma) k2.link = { pid: 'sample', cid: 'am1969', label: "Ah Ma's side of May 1969: The Night We Waited" };
+      const am69 = ma && ma.ch.find(c => c.id === 'am1969'); if (am69 && kong) am69.link = { pid: 'ahkong', cid: 'k2', label: "Ah Kong's side of May 1969: Waiting for Word from Home" };
+      const am5 = ma && ma.ch.find(c => c.id === 'am5'); if (am5 && kong) am5.link = { pid: 'ahkong', cid: 'k1', label: "Ah Kong's side of 1968: The Girl at the Morning Market" };
+      const pa = b.films.find(f => f.id === 'papa');
+      const pa97 = pa && pa.ch.find(c => c.id === 'pa1997'); if (pa97 && ma) pa97.link = { pid: 'sample', cid: 'am7', label: "Ah Ma's side of 1997: Back to the Market" };
+      const am7 = ma && ma.ch.find(c => c.id === 'am7'); if (am7 && pa) am7.link = { pid: 'papa', cid: 'pa1997', label: "Papa's side of 1997: The First Salary" };
     }
   }
 

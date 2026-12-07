@@ -570,3 +570,14 @@ body.light .orb{background:radial-gradient(circle at 35% 30%,#ffe1ae,#d9a35b 45%
 body.light .who2 .p.talk .portrait,body.light .who2 .p.talk .orb{box-shadow:0 0 0 6px rgba(154,90,42,.4),0 0 40px rgba(154,90,42,.35)}
 body.light .who2 .portrait{border-color:#e0d3b8}
 body.light .recbar.rec{color:#b03a2e}
+
+/* --- Four generations content additions (same visual vocabulary as .narr/.badge) --- */
+.intro-stats-kick{font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:#8d4f14;font-weight:600;margin-bottom:6px}
+.intro-stats{display:flex;gap:34px;margin:18px 0 4px}
+.intro-stats div{display:flex;flex-direction:column}
+.intro-stats b{font-size:40px;line-height:1;color:#5e2c26;font-family:var(--serif)}
+.intro-stats span{font-size:13px;color:var(--pdim);letter-spacing:.08em;text-transform:uppercase}
+.heritage{margin:14px 0;border:1px solid var(--pline);border-radius:14px;padding:10px 14px;background:rgba(255,255,255,.35);font-size:14px}
+.heritage summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px;color:#8d4f14}
+.relmem .badge{margin-left:0;margin-right:4px}
+.followq{border-left:3px solid var(--amb)}
