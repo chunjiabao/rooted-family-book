@@ -174,7 +174,6 @@ export interface AppState {
   elder: boolean;
   lang: StoryLang;
   reduced: boolean;
-  theme?: 'dark' | 'light';
   pos: Record<string, number>;
   route: string;
   activeCall: { id: string; name?: string } | null;

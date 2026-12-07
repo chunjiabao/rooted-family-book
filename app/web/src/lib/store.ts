@@ -11,7 +11,7 @@ export const RELS: [string, number][] = [['Grandmother', -2], ['Grandfather', -2
 
 export function freshState(): AppState {
   const s = sampleState() as unknown as AppState;
-  return { landed: false, cur: s.cur || 'u_jh', users: s.users, books: s.books, elder: false, lang: 'en', reduced: false, theme: 'dark', pos: {}, route: '', activeCall: null, book: 'b_lim' };
+  return { landed: false, cur: s.cur || 'u_jh', users: s.users, books: s.books, elder: false, lang: 'en', reduced: false, pos: {}, route: '', activeCall: null, book: 'b_lim' };
 }
 let RESETTING = false;
 export function clearBrowserState() { try { localStorage.clear(); } catch { /* ignore */ } try { sessionStorage.clear(); } catch { /* ignore */ } }
@@ -22,7 +22,6 @@ export function loadState(): AppState {
   let s: AppState | null = null;
   try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { s = null; }
   if (!s || !s.books || !s.users) s = freshState();
-  if (s.theme !== 'light') s.theme = 'dark';
   if ((s as unknown as { shelfLibraryVersion?: number }).shelfLibraryVersion === 1) {
     const previewBooks = new Set(['b_tan', 'b_rahman', 'b_desilva', 'b_nair']);
     s.books = s.books.filter(book => !(book.sampleCollection && previewBooks.has(book.id)));

@@ -124,9 +124,9 @@ function App() {
 
   // body class mirrors the vanilla version
   useEffect(() => {
-    document.body.className = 'v-' + view + (S.elder ? ' elder' : '') + (S.reduced ? ' reduced' : '') + (S.theme === 'light' ? ' light' : '');
+    document.body.className = 'v-' + view + (S.elder ? ' elder' : '') + (S.reduced ? ' reduced' : '');
     window.scrollTo(0, 0);
-  }, [view, S.elder, S.reduced, S.theme]);
+  }, [view, S.elder, S.reduced]);
 
   const setLang = (l: string) => { setLanguage(l); setUiLangState(l); const s = state(); if (['en', 'zh', 'ms'].includes(l)) s.lang = l as StoryLang; save(); rerender(); };
 
