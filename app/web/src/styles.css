@@ -514,3 +514,59 @@ body.modal-open{overflow:hidden}
   .ebig .zh{font-size:clamp(24px,7vw,36px)}
   .book>.page{padding-bottom:64px}
 }
+
+/* ---------- light mode ---------- */
+/* Same design, warm cream surfaces (matching the book's paper) instead of the dark room.
+   The book pages themselves are unchanged — they were always light paper. */
+body.light{
+  --bg:#f4f0e6;--ink:#2f2419;--dim:#6f6250;--amb:#9a5a2a;--line:rgba(60,42,24,.22);
+  --paper:#fbf6ea;--paper2:#efe6d2;
+}
+body.light html,body.light{background:var(--bg)}
+body.light .top{background:#f4f0e6f5}
+body.light .btn{background:rgba(60,42,24,.05)}
+body.light .btn:hover{background:rgba(60,42,24,.1)}
+body.light .btn.amb,body.light .btn.on{color:#fff6ec}
+body.light .btn.amb:hover{background:#8a4e22}
+body.light .seg button.on{color:#fff6ec;background:var(--amb)}
+body.light .app-language select{background:var(--bg)}
+body.light .skip:focus{color:#fff6ec}
+body.light .bookstage{background:radial-gradient(ellipse at 50% 40%,#e7dfcc 0%,#f4f0e6 70%)}
+body.light .bk .cv{box-shadow:inset 10px 0 0 rgba(0,0,0,.28),0 18px 40px rgba(60,40,15,.25);border-color:rgba(60,42,24,.2)}
+body.light .page.l,body.light .page.r,body.light .page.wide{box-shadow:inset -26px 0 40px -24px rgba(60,35,10,.3),-8px 14px 40px rgba(60,40,15,.28)}
+body.light .page.r{box-shadow:inset 26px 0 40px -24px rgba(60,35,10,.3),8px 14px 40px rgba(60,40,15,.28)}
+body.light .page.wide{box-shadow:0 14px 40px rgba(60,40,15,.28)}
+body.light .mbox{background:#fbf6ea;border-color:var(--line);color:var(--ink)}
+body.light .mbox .field input,body.light .mbox .field textarea,body.light .mbox .field select{background:#fffaf0;color:var(--ink);border-color:var(--pline)}
+body.light .mbox,.body.light .card{--focus-field-bg:#fffaf0}
+body.light .card{background:rgba(60,42,24,.04);color:var(--ink)}
+body.light .card .field input,body.light .card .field textarea{background:#fffaf0;color:var(--ink);border-color:var(--pline)}
+body.light .toast{background:#2f2419;color:#f4e9d8}
+body.light .pill{box-shadow:0 8px 24px rgba(60,40,15,.35)}
+body.light .ebig{background:#fff6e6;color:var(--ink)}
+body.light .ebig:hover,body.light .ebig:focus-visible{background:#fffaf0}
+body.light .ebig .zh{color:#5e2c26}
+body.light .ebig.prim{color:#fff6ec}
+body.light .epick button{background:#fff6e6}
+body.light .call{background:radial-gradient(ellipse at 50% 20%,#efe7d4,#f4f0e6 70%)}
+body.light .tx{background:rgba(60,42,24,.05)}
+body.light .tx .ln.ai .sp{color:#5f6e8a}
+body.light .cb .c{background:#efe4cf;border-color:var(--line)}
+body.light .cb.mic .c{background:#3a2a1a;color:#f2e6cf}
+body.light .cb.mic.off .c{background:#cdbfa6;color:#6f6250}
+body.light .cb.mic.lvl .c{box-shadow:0 0 0 calc(var(--lv,0)*22px) rgba(154,90,42,.3)}
+body.light .cb.end .c{background:#c4483a;color:#fff}
+body.light .cb.on .c{background:var(--amb);color:#fff6ec}
+body.light .typebox input{background:#fffaf0;color:var(--ink)}
+body.light .warn{background:#f7e2dc;color:#7c2d1e;border-color:#c4483a}
+body.light .src .demo{color:#9a5a2a}
+body.light .question-error,body.light #questionError,body.light #answerError,body.light #reviewError{color:#a33b28}
+body.light .historical-context article{background:#efe6d2}
+body.light .cpl{background:rgba(255,255,255,.5)}
+body.light .pc{background:rgba(255,255,255,.55)}
+body.light .pc:hover,body.light .pc:focus-visible{background:#fffaf0}
+body.light .narr{background:rgba(255,255,255,.5)}
+body.light .orb{background:radial-gradient(circle at 35% 30%,#ffe1ae,#d9a35b 45%,#8a5a20)}
+body.light .who2 .p.talk .portrait,body.light .who2 .p.talk .orb{box-shadow:0 0 0 6px rgba(154,90,42,.4),0 0 40px rgba(154,90,42,.35)}
+body.light .who2 .portrait{border-color:#e0d3b8}
+body.light .recbar.rec{color:#b03a2e}
