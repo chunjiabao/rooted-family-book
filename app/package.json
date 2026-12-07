@@ -4,15 +4,33 @@
   "private": true,
   "description": "Rooted · 林家家史书: an interactive family book with real recordings, live voice conversations and draft chapters.",
   "type": "module",
-  "engines": { "node": ">=18.17" },
+  "engines": {
+    "node": ">=18.17"
+  },
   "scripts": {
-    "start": "node server.js",
+    "start": "node server-express.js",
     "reset": "node scripts/reset.js",
     "check": "node scripts/check.js",
-    "test": "node --test tests/*.test.js"
+    "test": "node --test tests/*.test.js",
+    "start:legacy": "node server.js",
+    "web:dev": "npm --prefix web run dev",
+    "web:build": "npm --prefix web run build && node scripts/copy-web.js",
+    "web:typecheck": "npm --prefix web run typecheck"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
+    "@supabase/supabase-js": "^2.120.0",
+    "express": "^5.3.0",
     "openai": "^7.71.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1"
   }
 }

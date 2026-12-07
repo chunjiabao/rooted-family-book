@@ -4,3 +4,9 @@ reference/Rooted - Family Film.html
 
 # Original family photo folder (kept on this computer only)
 Photo/
+app/data/
+app/web/node_modules/
+app/web/dist/
+app/.env
+app/web/.env
+app/dist/
