@@ -1,40 +1,136 @@
-# Rooted · 林家家史书 — implementation brief
+# Rooted · 林家家史书
 
-Build a laptop-first interactive prototype that preserves family members' memories in a family book before they are lost. Use `reference/Rooted - Family Film.html` as the visual and interaction reference; retain its cinematic warm dark palette and sample Lim family relationships where appropriate. `reference/Flow diagram.docx` contains the marked screen captures and requested removals. Implement a working app, not a slideshow. Do not expose an API key in client-side source. Keep existing sample relationships unless contradicted below.
+**Preserve your family's memories before they disappear.**
 
-## Priority order
-1. Complete and rehearse the two-minute judge path end to end, including actual `am1` audio playback and a working microphone conversation with live transcript and save-to-book.
-2. Make every other visible navigation path interactive with meaningful prepared sample data; hard-coded data is acceptable for sample family members.
-3. Polish book animation, accessibility and additional content.
+Rooted is a warm, book-style web app where Malaysian families record their elders' life stories through AI-assisted voice conversations — and keep them, in their own words, in a beautiful family book that generations can revisit.
 
-## Two-minute judge path
-- 0:00–0:15: Landing → See a sample family → bookshelf → click The Lim Family. The physical-looking family book opens. Presenter: “We know Ah Ma as our grandmother. How much do we know about the life she lived before us?”
-- 0:15–0:30: Within the book, turn to family introduction and illustrated family tree; select Ah Ma (Tan Siew Lan / 陈秀兰). The book turns to her portrait and profile.
-- 0:30–1:05: Open her 1945 chapter. Play her **actual recorded voice** (`audio/am1.*`), with synchronized or clearly visible original Mandarin text (原文) and optional English translation. Allow voice to carry the emotional moment.
-- 1:05–1:25: Flip quickly through 1962 kuih market, 1968 meeting Ah Kong, and 2020 video call. Show chapter contents and page numbers, not a horizontal road timeline.
-- 1:25–1:50: Enable Elderly mode → Ah Ma’s page → large buttons “继续上次的故事” and “讲一个新故事” → choose one → call screen → live mic transcription → one context-aware AI reply, spoken if configured, with live transcript.
-- 1:50–2:00: End call → review transcript/recording → save as a **draft** new page inside Ah Ma’s book. End with “Her family can still hear how she told it, in her own words.”
+<p>
+<em>"One family, four generations, eight decades of Malaysian history."</em>
+</p>
 
-## Book information architecture
-Family bookshelf → book cover → family introduction → family tree spread → individual person page (name, portrait, relationship, birthplace, dates where known) → contents → numbered story chapters → new story draft. Clicking The Lim Family must open the book; keep the tree, people and stories INSIDE the book. Book navigation uses visible next/previous page controls and clickable contents; keyboard navigation and a reduced-motion option are desirable. Preserve user's place when exiting and reopening. Each chapter includes year, title, location, age if known, narration/audio, verbatim 原文, translated text, optional photo, and a clearly labelled origin for narration. A family member's actual audio must never be passed off as generated speech. Preserve the exact original words separately from AI-created edited prose. Do not imply historical details beyond the supplied story.
+---
 
-## Elderly mode and voice-call experience
-Elderly mode is an accessible UI state, not an elderly-only account: large high-contrast buttons, legible text, few choices, clear back/exit, clear recording/microphone state, forgiving taps; keep the same underlying book. When recording, switch to a calm voice-call layout with Ah Ma and the listening companion, big microphone and end-call controls, an obvious privacy/recording indicator, and a continuously updating transcript with speaker labels. On mic permission denial provide a visible retry and typed-input fallback. Keep the original audio and transcript together. Do not lose a session on refresh or accidental back navigation.
+## The story
 
-There are two distinct entry points: **continue previous conversation** loads the last unfinished session and a concise memory of what Ah Ma already said; **new story** begins a separate session and asks what she feels like sharing. In either mode respond to her actual words and ask at most one warm, specific follow-up at a time. Avoid lists, dates as a checklist, leading questions, repeated facts, quiz or interviewer tone. Permit long pauses, topic changes, mixed Malaysian Mandarin/English/Malay, and “I don't remember.” If she wants to stop, close naturally and offer to save a draft. AI must not invent memories or silently correct her facts. A saved draft can be edited or discarded before publishing to the family book. Conversation must be real and responsive if an API is configured; a clearly labelled local demo fallback may simulate responses when unavailable, without pretending they came from an AI service.
+Rooted began with a simple question: **how much do we really know about the life our grandmother lived before us?**
 
-Speech implementation: prioritize actual microphone capture and **live incremental transcript**, with an API-supported Mandarin-capable streaming recognizer when available; test browser support and permissions on presentation laptop. Avoid treating final transcription after call as live. Speak assistant replies using a separate TTS voice if configured, never Ah Ma's cloned voice. Keep audio recording of Ah Ma with explicit user action. API credentials must be supplied via server environment variables; ship `.env.example` only. If provider is unspecified, choose a swappable implementation and document exactly which features work without credentials. Presenters can use a clearly labelled prerecorded rehearsal fallback if the venue mic fails.
+We know Ah Ma as the person who cooks too much food and packs extras for every visit. We don't know the girl who rose before dawn to sell kuih at the Pasar Besar Ipoh, the twelve-year-old shouting *Merdeka* in a crowded coffee shop in 1957, or the young mother who crossed to Kuala Lumpur with two bags and three children.
 
-## Sample audio and data
-User will record nine real clips. Place `am1.mp3` (or `am1.wav`/`.m4a`, with matching manifest path) in `audio/` after receiving this folder; do not bundle a fake Ah Ma voice. Likewise `am2`–`am9`. Until present, show an honest “recording coming soon” state and still show the text. For presentation, `am1` is essential. The source of truth for all nine original scripts is `content/ah_ma_stories.md`. Assign each exact script to its matching ID and use it for 原文. The English translations are supporting copy; do not overwrite Mandarin original. All nine chapters must render. Jia Hui’s 2020 MCO story may link to Ah Ma’s 2020 story where present in HTML.
+Her generation lived through the Japanese Occupation, the Emergency and the New Villages, independence, May 13, urbanisation, two financial crises and a pandemic — but those stories live only in their memories, and they are fading. They can't be found in newspapers or history books; to everyone else they were just ordinary lives. **To us, they are our story.**
 
-## Other paths
-“Start your family” opens a working creation flow; a user can enter names/relationships and add a story and see it appear in a new book. User switching, family members, book contents, translation toggle, previous/next, elderly toggle, chapter details, and add-story controls must respond. Other family members may use the existing HTML’s sample stories. Remove the prototype disclaimer specified in the marked screenshots, and remove the “Ah Ma has a user / Pass the phone over: Switch to Ah Ma” prompt. Do not make non-demo paths dead buttons.
+Rooted is built on three beliefs:
 
-## Acceptance checks
-- A new visitor can click through the entire judge path in two minutes on a laptop without hidden URLs or developer actions.
-- `am1` is played as an actual supplied recording once added; 原文 displays its supplied Mandarin words. No synthetic clip is described as real.
-- A microphone call displays interim transcript as speech arrives, maintains a coherent back-and-forth, and saves a new draft chapter with recorded audio and original transcript.
-- Continue remembers the prior session; New starts another; AI never demands a fixed interview sequence.
-- Elderly mode is visibly simpler, supports both recording choices and allows a user to end safely.
-- Reload retains the book and draft; other visible controls have working paths. Document setup commands, supported browser, API configuration and a reproducible demo reset.
+1. **Original words matter.** A grandmother's own 原文 — her exact spoken words, her recording, her voice — is kept separate from translations and any AI-written notes. The family can still hear *how* she told it, not just what she said.
+2. **Asking should be easy.** Family members leave questions in a shared inbox ("阿嬷，那个银手镯现在还在吗？"). A storyteller opens Elderly mode, sees two big buttons, and talks — a patient AI companion listens, replies in her language (Mandarin, Cantonese, Hokkien, Malay or English), and never interviews her or invents memories.
+3. **Memory is knowledge.** A kuih mould carried from Ipoh to Cheras in 1980 helped feed the family through the 1997 crisis — and is still waiting for a granddaughter to learn the recipe. Preserved stories carry real, practical heritage, not just sentiment.
+
+The result: stories stay connected to the people who lived them and the events that shaped them — one family, four generations, eight decades — told in their own words.
+
+---
+
+## Overview
+
+A visitor opens the **bookshelf**, opens **the Lim family book**, and turns real-feeling pages: family introduction, illustrated family tree, individual profiles with permanent portraits, and numbered chapters with year · title · place. Ah Ma's real recording plays alongside her 原文, highlighted as it plays. In **Elderly mode**, the storyteller starts a voice call: her words appear live as she speaks, a warm AI companion replies aloud, and the conversation becomes a **draft chapter** the family reviews and publishes back into the book. Family members' **questions** wait in an inbox and are gently offered during calls. A **timeline** and **discovery topics** show what has been preserved and what is still waiting to be asked.
+
+Everything is available in **English, 中文 and Bahasa Melayu**, and the interface language is always separate from the story-text translation (English / Malay / 原文 only).
+
+## Tech stack
+
+| Layer | Technology |
+|---|---|
+| Frontend (primary) | **React 19 + TypeScript + Vite** (`app/web`) |
+| Frontend (legacy, unchanged) | Vanilla JS + HTML (`app/public`) — kept runnable via `npm run start:legacy` |
+| Styling | Hand-written CSS (`styles.css`), Cormorant Garamond / Noto Serif SC / Inter, SVG scene illustrations — no UI framework |
+| Backend | **Node.js (≥18) + Express** (`app/server-express.js`); original `node:http` server kept as legacy |
+| Database | **Supabase PostgreSQL** with RLS policies (versioned SQL migrations in `supabase/migrations/`); JSON-file fallback for offline demo mode |
+| Auth | **Supabase Auth** (email + password); storytellers are *person profiles* that need no login |
+| File storage | **Supabase Storage**, private `recordings` / `photos` buckets with signed URLs |
+| AI conversation | **ILMU** (YTL, Malaysia) / **Anthropic** / **OpenAI** — swappable via env, with a clearly labelled scripted demo fallback |
+| Speech | ElevenLabs Scribe realtime STT + TTS (Cantonese/Mandarin/Malay/English), ILMU TTS, OpenAI TTS, or browser Web Speech — voice recording is always the real person, never cloned |
+| Testing | Node's built-in test runner (`node --test`), 26 tests incl. the full question→call→draft→publish flow |
+| Deployment target | Render (backend + built frontend together) — *deployment itself is a later task* |
+
+## How to run
+
+Requires **Node.js 18.17+** (20+ recommended). Chrome or Edge for the microphone.
+
+```bash
+# 1. Backend + demo mode (no database or API keys needed)
+cd app
+npm install
+cp .env.example .env        # keys are optional; blank = labelled demo mode
+npm test                    # 26 tests
+npm start                   # → http://localhost:5173
+
+# 2. Frontend development (hot reload; proxies /api to :5173)
+npm run web:dev             # → http://localhost:5174
+
+# 3. Frontend production build (served by Express at :5173)
+npm run web:build
+```
+
+### Multi-user mode (Supabase)
+
+```bash
+supabase start              # local Supabase (Postgres + Auth + Storage)
+supabase db reset           # applies supabase/migrations/ + labelled demo seed
+supabase status             # copy URL, anon key, service_role key
+```
+
+Put them in `app/.env` (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`) and `app/web/.env` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`), and create two **private** buckets: `recordings` and `photos` (see `supabase/storage/buckets.sql`). Restart `npm start` — the banner shows *Supabase Postgres + Storage (multi-user)*.
+
+Without keys, everything still runs in demo mode: scripted AI replies labelled **DEMO**, sample families explicitly marked fictional, and a single demo user.
+
+### AI keys (all optional)
+
+Set in `app/.env` — see `app/.env.example` for the full list: `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `ILMU_API_KEY`, `ELEVENLABS_API_KEY` (+ `TTS_PROVIDER` / `STT_PROVIDER`). Provider code lives in `app/lib/ai.js`.
+
+Ah Ma's real recordings go in `audio/` (`am1.*` … `am9.*`); the nine original scripts live in `content/ah_ma_stories.md` — the source of truth for her 原文.
+
+## Features
+
+**The family book**
+- Bookshelf with hand-bound book covers; page-turning animation (with reduced-motion fallback)
+- Family introduction, illustrated family tree, person profiles with permanent portraits
+- Numbered chapters: year · title · place · age, with scene illustrations
+- Real audio playback with karaoke-style 原文 highlighting and waveform seek
+- Story text toggle: English translation / Bahasa Melayu / 原文 only — separate from UI language
+- Timeline mixing dated chapters and newly published stories
+
+**Recording stories**
+- 👵 Elderly mode: two big buttons — continue the last unfinished story, or start a new one
+- Voice call with **live transcript** (Web Speech or ElevenLabs Scribe), recording indicator, mute, typed fallback
+- AI companion: warm, one follow-up at a time, replies in her language (incl. colloquial Cantonese), never invents memories, ends with `[[END]]` when she's done
+- Explicit **consent step before any recording starts**; refresh never loses an uploaded recording (2-second chunked upload)
+- Review screen: correct the transcript, AI-suggested title/year/place/summary (always kept separate from her exact words), save draft → publish
+
+**Family collaboration**
+- **Question inbox**: family members leave questions for a storyteller; during a call the oldest pending question is offered — she can answer, leave it for later (24h pause), just chat, or dismiss
+- Multi-user: sign up / sign in, create a family, invite by code, join from a second device; family membership enforced on every API route and by database RLS
+- Drafts are retry-safe (no duplicates), discarding cleans up recordings, publishing links the question to its answer
+- Topic discovery bars showing which parts of a life have stories — and which still have "more to discover"
+
+**Languages**
+- Full UI in English, 中文, Bahasa Melayu; language switches preserve form values and live calls
+- Interface language ≠ story translation; both are independently switchable
+
+## Repository layout
+
+```
+app/
+  server-express.js      Express API (primary backend)
+  server.js              original node:http server (legacy)
+  lib/ai.js              conversation providers, prompts, TTS/STT (unchanged design)
+  lib/store.js           JSON-file store (demo mode)
+  lib/supabase.js        Supabase auth/Postgres/Storage layer
+  public/                legacy vanilla frontend
+  web/                   React + TypeScript + Vite frontend (primary)
+  tests/                 Node test suite (26 tests)
+audio/                   Ah Ma's real recordings (am1…am9)
+content/                 ah_ma_stories.md — source of truth for the 原文 scripts
+supabase/                SQL migrations, demo seed, storage buckets
+```
+
+## Project status
+
+Built as a hackathon prototype. The multi-user upgrade (branch `feature/supabase-multitenant`, PR #2) added Supabase auth/database/storage and the React frontend; content work ("Four Generations, Eight Decades") continues on `content/four-generations`. Deployment to Render is intentionally deferred. See `app/README.multiuser.md` for upgrade details and remaining limitations.
