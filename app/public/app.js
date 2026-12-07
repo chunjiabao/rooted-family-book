@@ -24,7 +24,7 @@ if (/[?&]reset=1/.test(location.search)) { clearBrowserState(); RESET_P = fetch(
 try { S = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { S = null; }
 function freshState() {
   const s = sampleState();
-  return { landed: false, cur: 'u_jh', users: s.users, books: s.books, elder: false, lang: 'en', reduced: false, pos: {}, route: '', activeCall: null, book: 'b_lim' };
+  return { landed: false, cur: 'u_jh', users: s.users, books: s.books, elder: false, lang: 'en', reduced: false, pos: {}, route: '', activeCall: null, book: 'b_lim', ahMaCondensedVersion: 1 };
 }
 if (!S || !S.books || !S.users) S = freshState();
 if (S.shelfLibraryVersion === 1) {
@@ -49,7 +49,47 @@ const yl = c => c.today ? 'Today' : (c.y || '');
 const ckey = c => c.today ? 99999 : (c.y || 99990);
 const userOf = id => S.users.find(u => u.id === id);
 
-/* Ah Ma's nine chapters always take their 原文 (and titles) from content/ah_ma_stories.md */
+/* Condense older demo books while retaining removed chapter data and reading positions. */
+function condenseAhMaBook(b, ma) {
+  if (b.id !== 'b_lim' || S.ahMaCondensedVersion === 1) return;
+  const before = spreads(b), defaults = SAMPLE();
+  const retired = ma.ch.filter(c => AH_MA_MERGED_CHAPTERS[c.id]);
+  ma.archivedChapters = [...(ma.archivedChapters || []), ...retired];
+  ma.ch = ma.ch.filter(c => !AH_MA_MERGED_CHAPTERS[c.id]);
+  const trays = ma.ch.find(c => c.id === 'am_trays');
+  if (trays && !trays.edited && !trays.rec) {
+    const copy = defaults.ch.find(c => c.id === trays.id);
+    for (const key of ['o', 'en', 'ms', 'sum', 'topicIds']) trays[key] = copy[key];
+  }
+  for (const trait of ma.traits || []) if (AH_MA_MERGED_CHAPTERS[trait.cid]) {
+    const copy = defaults.traits.find(t => t.zh === trait.zh);
+    trait.cid = AH_MA_MERGED_CHAPTERS[trait.cid];
+    if (copy) trait.why = copy.why;
+  }
+  for (const person of b.films) for (const c of person.ch) {
+    if (c.link?.pid === ma.id && AH_MA_MERGED_CHAPTERS[c.link.cid]) {
+      c.link.cid = AH_MA_MERGED_CHAPTERS[c.link.cid];
+      const target = ma.ch.find(x => x.id === c.link.cid);
+      if (target) c.link.label = target.title;
+    }
+  }
+  const after = spreads(b);
+  const remap = index => {
+    const old = before[index];
+    if (!old) return index;
+    const cid = old.pid === ma.id ? AH_MA_MERGED_CHAPTERS[old.cid] || old.cid : old.cid;
+    const next = after.findIndex(s => s.k === old.k && s.pid === old.pid && s.cid === cid && s.did === old.did);
+    return next >= 0 ? next : after.findIndex(s => s.k === 'person' && s.pid === ma.id);
+  };
+  if (Number.isInteger(S.pos?.[b.id])) S.pos[b.id] = remap(S.pos[b.id]);
+  const remapRoute = route => route?.replace(/^#\/book\/b_lim\/(-?\d+)$/, (_, i) => `#/book/b_lim/${remap(Number(i))}`);
+  S.route = remapRoute(S.route);
+  const hash = remapRoute(location.hash);
+  if (hash !== location.hash) history.replaceState(null, '', hash);
+  S.ahMaCondensedVersion = 1;
+}
+
+/* Retained original chapters take their 原文 (and titles) from content/ah_ma_stories.md. */
 function applyScripts() {
   const sc = APP.scripts;
   for (const b of S.books) {
@@ -74,6 +114,7 @@ function applyScripts() {
         for (const chapter of additions) if (!ma.ch.some(c => c.id === chapter.id)) ma.ch.push(chapter);
         S.ahMaStandaloneChaptersVersion = 1;
       }
+      condenseAhMaBook(b, ma);
       if (sc && sc.ok) for (const s of sc.stories) {
         const c = ma.ch.find(x => x.id === s.id);
         if (!c) continue;
@@ -197,7 +238,7 @@ function showLanding() {
    <div class="steps3">
     <div class="st3"><div class="n">1</div><b>Talk</b><p>Tap once and just talk, like a phone call. Rooted listens, answers like a Malaysian kawan, and every word shows on screen as it's said.</p><div class="demo">"Wah, selling kuih before dawn? Who helped you make them?"</div></div>
     <div class="st3"><div class="n">2</div><b>Rooted keeps it</b><p>Her recording and her exact words are kept together as a draft page. Translations and notes are kept separately, never mixed into her words.</p><div class="demo">1962 · Pasar Besar Ipoh · "天还没亮就起身做 kuih"</div></div>
-    <div class="st3"><div class="n">3</div><b>The family book grows</b><p>Every person has their own page and chapters inside the family book. Ah Ma, Papa, the aunties, you: everyone tells their own.</p><div class="demo">Ah Ma's page · 9 chapters, in her own voice</div></div></div></section>
+    <div class="st3"><div class="n">3</div><b>The family book grows</b><p>Every person has their own page and chapters inside the family book. Ah Ma, Papa, the aunties, you: everyone tells their own.</p><div class="demo">Ah Ma's page · 7 chapters, in her own voice</div></div></div></section>
   <section class="sec"><div class="kick">Why</div><h2>Most of us never asked</h2><p class="lead" style="max-width:1000px;font-size:17px">Grandparents tell their stories in Hokkien or Cantonese; grandchildren reply in English. Voice notes sit in WhatsApp and nobody replays them. Rooted keeps their real words and makes them understandable to every generation.</p>
    <div class="cta"><button class="btn amb" data-act="startFamily">Start your family →</button></div></section>`;
 }
@@ -793,6 +834,7 @@ window.Rooted = { S: () => S, save, api, APP, nav, route, toast, bookById, pById
   const [cfg, man, sc] = await Promise.all([api('/api/config').catch(() => null), api('/api/manifest').catch(() => ({})), api('/api/scripts').catch(() => null)]);
   APP.config = cfg; APP.manifest = man || {}; APP.scripts = sc;
   window.FamilyHistory?.install(S);
+  if (!S.ahMaCondensedVersion && bookById('b_lim')) await loadDrafts('b_lim');
   applyScripts(); save();
   route();
 })();

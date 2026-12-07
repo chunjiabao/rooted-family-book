@@ -4,6 +4,8 @@ Record each passage slowly and warmly in Malaysian Mandarin, around 10–20 seco
 
 Four additional fictional chapters narrated by Ah Ma live in `app/public/data.js`: `am_spoonful` (One more spoonful), `am_tree` (The tree we could not take), `am_five_cents` (Five cents before sunrise), and `am_trays` (He washed the trays). Each has its own chapter page and Chinese, English, and Malay text; these are separate from the nine original scripts below.
 
+The sample book now uses seven Ah Ma chapters: `am1`, `am_spoonful`, `am_tree`, `am_five_cents`, `am5`, `am_trays`, and `am8`, in that order. The four longer stories remain, with three short chapters for the recorded introduction, meeting Ah Kong, and the closing video call. The 1980 move to Pudu is recalled briefly in `am_trays`. The other original scripts below are retained as source material rather than separate book chapters.
+
 ## am1 · 1945 · Born as the Japanese left · Ipoh
 
 我妈妈讲，我出世那年，日本兵刚刚走。家里没有米，天天吃 ubi kayu，吃到怕。可是她讲，至少不用再躲了。
