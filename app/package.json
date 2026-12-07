@@ -4,7 +4,9 @@
   "private": true,
   "description": "Rooted · 林家家史书: an interactive family book with real recordings, live voice conversations and draft chapters.",
   "type": "module",
-  "engines": { "node": ">=18.17" },
+  "engines": {
+    "node": ">=18.17"
+  },
   "scripts": {
     "start": "node server.js",
     "reset": "node scripts/reset.js",
@@ -14,5 +16,8 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
     "openai": "^7.71.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.2"
   }
 }
