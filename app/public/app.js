@@ -27,6 +27,16 @@ function freshState() {
   return { landed: false, cur: 'u_jh', users: s.users, books: s.books, elder: false, lang: 'en', reduced: false, pos: {}, route: '', activeCall: null, book: 'b_lim' };
 }
 if (!S || !S.books || !S.users) S = freshState();
+if (S.shelfLibraryVersion === 1) {
+  const previewBooks = new Set(['b_tan', 'b_rahman', 'b_desilva', 'b_nair']);
+  S.books = S.books.filter(book => !(book.sampleCollection && previewBooks.has(book.id)));
+  for (const id of previewBooks) if (S.pos) delete S.pos[id];
+  if (previewBooks.has(S.book)) S.book = 'b_lim';
+  if ([...previewBooks].some(id => S.route?.includes('/' + id))) S.route = '#/shelf';
+  delete S.shelfLibraryVersion;
+  delete S.shelfOrigin;
+}
+
 const save = () => { if (RESETTING) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { console.warn('save failed', e); toast('This browser could not save (storage full?)'); } };
 
 const APP = { config: null, manifest: {}, scripts: null, drafts: {}, sessions: {} };
@@ -67,8 +77,35 @@ function recFor(c) {
 /* ------------------------------------------------------------------ helpers */
 let toastT;
 function toast(t, ms = 3200) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), ms); }
-function openModal(html, onMount) { const old = $('#mBody'), nb = old.cloneNode(false); old.replaceWith(nb); nb.innerHTML = html; $('#modal').hidden = false; setTimeout(() => { const f = $('#mBody input,#mBody button,#mBody select'); f && f.focus(); }, 30); onMount && onMount($('#mBody')); }
-function closeModal() { $('#modal').hidden = true; $('#mBody').innerHTML = ''; }
+let modalReturnFocus;
+function openModal(html, onMount) {
+  if ($('#modal').hidden) modalReturnFocus = document.activeElement;
+  const old = $('#mBody'), nb = old.cloneNode(false);
+  old.replaceWith(nb); nb.innerHTML = html; $('#modal').hidden = false;
+  document.body.classList.add('modal-open');
+  const heading = $('#mBody h2'), dialog = $('#modal .mbox');
+  if (heading) { heading.id = 'modalTitle'; dialog.setAttribute('aria-labelledby', 'modalTitle'); }
+  else { dialog.removeAttribute('aria-labelledby'); dialog.setAttribute('aria-label', 'Rooted'); }
+  onMount && onMount(nb);
+  setTimeout(() => {
+    if ($('#modal').hidden) return;
+    const field = $('#mBody input:not([disabled]),#mBody button:not([disabled]),#mBody select:not([disabled]),#mBody textarea:not([disabled])');
+    (field || $('#mClose')).focus();
+  }, 30);
+}
+function closeModal() {
+  $('#modal').hidden = true; $('#mBody').innerHTML = '';
+  document.body.classList.remove('modal-open');
+  if (modalReturnFocus?.isConnected) modalReturnFocus.focus({ preventScroll: true });
+  modalReturnFocus = null;
+}
+$('#modal').addEventListener('keydown', e => {
+  if (e.key !== 'Tab') return;
+  const fields = [...$('#modal').querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),a[href],[tabindex="0"]')].filter(el => el.getClientRects().length);
+  const first = fields[0], last = fields.at(-1);
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+});
 $('#mClose').onclick = closeModal;
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
 function face(f, big) {
@@ -114,6 +151,9 @@ async function route() {
   if (!h) { if (S.landed && S.route && S.route !== '#/') return nav(S.route); return showLanding(); }
   if (!['call', 'review'].includes(v)) { S.route = location.hash; save(); }
   if (v === 'shelf') return showShelf();
+  if (v === 'discover') return window.Discovery.show(a || S.book, b);
+  if (v === 'questions') return window.Community.showQuestions(a || S.book);
+  if (v === 'timeline') return window.Community.showTimeline(a || S.book);
   if (v === 'book') return showBook(a, b === undefined ? null : Number(b));
   if (v === 'elder') return showElder(a, b);
   if (v === 'call') return window.Call.open(a);
@@ -130,17 +170,17 @@ function showLanding() {
    <path d="M0 560 Q 200 500 400 545 T 800 530 T 1200 548 T 1600 520 V900 H0Z" fill="#1a1612"/>
    <g transform="translate(250 560)">${mini('kampung', false)}</g><g transform="translate(700 545)">${mini('stall', false)}</g><g transform="translate(1150 552)">${mini('bus', true)}</g><g transform="translate(1450 530)">${mini('today', true)}</g>
    <rect width="1600" height="900" fill="url(#lg2)"/></svg>
-   <div class="kick">Rooted · 家史 · an AI family historian</div>
+   <div class="hero-copy"><div class="kick">Rooted · 家史 · an AI family historian</div>
    <h1>Before the stories are gone.</h1>
    <p class="sub">Just talk. Rooted chats with your family in the language they're comfortable with, listens like a friend, and keeps every memory as a chapter in a family book, in their own voice and their own words.</p>
    <div class="langs"><span>Hokkien</span><span>广东话</span><span>华语</span><span>Bahasa Melayu</span><span>தமிழ்</span><span>English</span><span>Manglish also can</span></div>
-   <div class="cta"><button class="btn amb" data-act="startFamily">Start your family →</button><button class="btn ghost" data-act="sample">See a sample family</button></div></section>
+   <div class="cta"><button class="btn amb" data-act="startFamily">Start your family →</button><button class="btn ghost" data-act="sample">See a sample family</button></div></div></section>
   <section class="sec"><div class="kick">How it works</div><h2>Three steps, no typing needed</h2>
    <div class="steps3">
     <div class="st3"><div class="n">1</div><b>Talk</b><p>Tap once and just talk, like a phone call. Rooted listens, answers like a Malaysian kawan, and every word shows on screen as it's said.</p><div class="demo">"Wah, selling kuih before dawn? Who helped you make them?"</div></div>
     <div class="st3"><div class="n">2</div><b>Rooted keeps it</b><p>Her recording and her exact words are kept together as a draft page. Translations and notes are kept separately, never mixed into her words.</p><div class="demo">1962 · Pasar Besar Ipoh · "天还没亮就起身做 kuih"</div></div>
     <div class="st3"><div class="n">3</div><b>The family book grows</b><p>Every person has their own page and chapters inside the family book. Ah Ma, Papa, the aunties, you: everyone tells their own.</p><div class="demo">Ah Ma's page · 9 chapters, in her own voice</div></div></div></section>
-  <section class="sec"><div class="kick">Why</div><h2>Most of us never asked</h2><p class="lead" style="max-width:720px;font-size:17px">Grandparents tell their stories in Hokkien or Cantonese; grandchildren reply in English. Voice notes sit in WhatsApp and nobody replays them. Rooted keeps their real words and makes them understandable to every generation.</p>
+  <section class="sec"><div class="kick">Why</div><h2>Most of us never asked</h2><p class="lead" style="max-width:1000px;font-size:17px">Grandparents tell their stories in Hokkien or Cantonese; grandchildren reply in English. Voice notes sit in WhatsApp and nobody replays them. Rooted keeps their real words and makes them understandable to every generation.</p>
    <div class="cta"><button class="btn amb" data-act="startFamily">Start your family →</button></div></section>`;
 }
 
@@ -156,9 +196,13 @@ function showShelf() {
    <p class="lead">Every family you belong to has its own book. Open a book to see its family tree, people and stories. Using someone else's device? Tap 👤 to switch user.</p>
    <div class="shelf">${bs.map((b, i) => {
      const stories = b.films.reduce((a, f) => a + f.ch.length, 0) + (APP.drafts[b.id] || []).length;
-     return `<div><button class="bk" data-act="openBook" data-id="${esc(b.id)}" aria-label="Open ${esc(b.title)}"><div class="cv" style="background:linear-gradient(160deg,${b.c || BOOKC[i % 5]},#14100c)"><div class="art">${svgScene(b.id === 'b_lim' ? 'stall' : b.id === 'b_wong' ? 'factory' : 'kampung')}</div><div class="tt">${b.zh ? `<div class="zh">${esc(b.zh)}</div>` : ''}<b>${esc(b.title)}</b><small>${b.films.length} people · ${stories} stories</small></div></div></button><div class="bk who" style="width:190px">You are <b>${esc((meIn(b) || {}).call || u.name)}</b> in this book</div></div>`;
+     return `<div><button class="bk" data-act="openBook" data-id="${esc(b.id)}" aria-label="Open ${esc(b.title)}"><div class="cv" style="background:linear-gradient(160deg,${b.c || BOOKC[i % 5]},#14100c)"><div class="art">${svgScene(b.id === 'b_lim' ? 'stall' : b.id === 'b_wong' ? 'factory' : 'kampung')}</div><div class="tt">${b.zh ? `<div class="zh">${esc(b.zh)}</div>` : ''}<b>${esc(b.title)}</b><small>${b.films.length} people · ${stories} stories</small></div></div></button><div class="bk who">You are <b>${esc((meIn(b) || {}).call || u.name)}</b> in this book</div></div>`;
    }).join('')}
-   <button class="bk new" data-act="startFamily"><div class="cv"><b>+ New family book</b><small>Add names and relationships, then a first story</small></div></button></div></div>`;
+   <button class="bk new" data-act="startFamily"><div class="cv"><b>+ New family book</b><small>Add names and relationships, then a first story</small></div></button></div>
+   <section id="familyUpdates" class="family-updates" aria-label="Family updates"><p role="status">Loading family updates…</p></section></div>`;
+  const selected = bs.find(b => b.id === S.book) || bs[0];
+  if (selected && window.Community) window.Community.dashboard($('#familyUpdates'), selected);
+  else $('#familyUpdates').hidden = true;
 }
 
 /* ------------------------------------------------------------------ book model */
@@ -230,7 +274,7 @@ function go(t) {
   if (BK.anim) { clearTimeout(BK.anim.t); BK.i = BK.anim.to; BK.anim = null; draw(); }
   if (t === BK.i) return;
   Player.stop();
-  const reduced = S.reduced || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduced = innerWidth <= 760 || S.reduced || matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduced) { BK.i = t; return draw(); }
   const dir = t > BK.i ? 1 : -1, o = halves(BK.i), n = halves(t), el = $('#book');
   const strip = s => s.replace(/<div class="page (l|r)/, '<div class="page $1');
@@ -267,17 +311,17 @@ const SPREAD = {
     const eldest = people(b)[0];
     const toc = people(b).map(f => {
       const pi = personIdx(f.id), chs = chOf(f), drs = draftsOf(b.id, f.id);
-      const head = `<li><button data-act="goto" data-i="${pi}">${esc(f.call)} <span class="zh" style="font-size:13px;color:#9a6327">${esc(f.zh || '')}</span></button><span class="dots"></span><span class="pg">${pg(pi)[0]}</span></li>`;
-      const subs = (f.id === 'sample' || chs.length > 1 || drs.length) ? chs.map(c => { const ci = chIdx(f.id, c.id); return `<li class="sub"><span class="yr">${esc(yl(c))}</span><button data-act="goto" data-i="${ci}">${esc(c.title)}</button><span class="dots"></span><span class="pg">${pg(ci)[0]}</span></li>`; }).join('') + drs.map(d => { const di = draftIdx(d.id); return `<li class="sub"><span class="yr">${esc(d.y || '')}</span><button data-act="goto" data-i="${di}">${esc(d.title)}</button>${d.status === 'draft' ? '<span class="dr">DRAFT</span>' : ''}<span class="dots"></span><span class="pg">${pg(di)[0]}</span></li>`; }).join('') : '';
+      const head = `<li><button data-act="goto" data-i="${pi}" data-i18n-skip>${esc(f.call)} <span class="zh" style="font-size:14px;color:#80501f">${esc(f.zh || '')}</span></button><span class="dots"></span><span class="pg">${pg(pi)[0]}</span></li>`;
+      const subs = (f.id === 'sample' || chs.length > 1 || drs.length) ? chs.map(c => { const ci = chIdx(f.id, c.id); return `<li class="sub"><span class="yr">${esc(yl(c))}</span><button data-act="goto" data-i="${ci}" data-i18n-skip>${esc(c.title)}</button><span class="dots"></span><span class="pg">${pg(ci)[0]}</span></li>`; }).join('') + drs.map(d => { const di = draftIdx(d.id); return `<li class="sub"><span class="yr">${esc(d.y || '')}</span><button data-act="goto" data-i="${di}" data-i18n-skip>${esc(d.title)}</button>${d.status === 'draft' ? '<span class="dr">DRAFT</span>' : ''}<span class="dots"></span><span class="pg">${pg(di)[0]}</span></li>`; }).join('') : '';
       return head + subs;
     }).join('');
     return {
       l: `<div class="intro"><div class="kick">${b.id === 'b_lim' || b.id === 'b_wong' ? 'Sample family book · made up for the demo' : 'Family book'}</div>
         <h2>${esc(b.title)} ${b.zh ? `<span class="zh" style="color:#9a6327">${esc(b.zh)}</span>` : ''}</h2>
-        <p class="big">${esc(b.intro || (b.id === 'b_lim' ? 'We know Ah Ma as our grandmother. How much do we know about the life she lived before us? This book keeps the Lim family\'s stories in the words, and the voices, of the people who lived them: from a kampung house in Ipoh in 1945 to a video call in Cheras in 2020.' : `The stories of ${b.title}, told by the people who lived them.`))}</p>
+        <p class="big" ${b.intro ? 'data-i18n-skip' : ''}>${esc(b.intro || (b.id === 'b_lim' ? 'We know Ah Ma as our grandmother. How much do we know about the life she lived before us? This book keeps the Lim family\'s stories in the words, and the voices, of the people who lived them: from a kampung house in Ipoh in 1945 to a video call in Cheras in 2020.' : `The stories of ${b.title}, told by the people who lived them.`))}</p>
         <p class="dim">${b.films.length} people across ${new Set(b.films.map(f => f.gen)).size} generations · ${b.films.reduce((a, f) => a + f.ch.length, 0)} chapters${eldest ? ' · the eldest is ' + esc(eldest.call) + (eldest.born ? ', born ' + eldest.born : '') : ''}.</p>
         <div class="prow"><button class="btn amb" data-act="goto" data-i="1">See the family tree →</button>${ma ? `<button class="btn" data-act="goto" data-i="${personIdx('sample')}">Ah Ma's page</button>` : ''}</div>
-        <p class="dim" style="margin-top:26px;font-size:13px">How to read this book: use ‹ › below or the arrow keys to turn pages; tap any name or chapter to jump there. Original words (原文) are always shown exactly as they were said. Translations are supporting copy.</p></div>`,
+        <p class="dim" style="margin-top:26px;font-size:14px">How to read this book: use ‹ › below or the arrow keys to turn pages; tap any name or chapter to jump there. Original words (原文) are always shown exactly as they were said. Translations are supporting copy.</p></div>`,
       r: `<div class="kick">Contents</div><h3>In this book</h3><ul class="toc">
         <li><button data-act="goto" data-i="1">The family tree</button><span class="dots"></span><span class="pg">${pg(1)[0]}</span></li>${toc}
         <li><button data-act="goto" data-i="${BK.L.length - 1}">Add to this book</button><span class="dots"></span><span class="pg">${pg(BK.L.length - 1)[0]}</span></li></ul>`,
@@ -310,8 +354,8 @@ const SPREAD = {
     const f = pById(b, s.pid), chs = chOf(f), drs = draftsOf(b.id, f.id), u = f.user && userOf(f.user);
     const me = meIn(b);
     return {
-      l: `<div style="display:flex;gap:24px;align-items:center"><div class="portrait">${face(f, true)}</div><div><div class="kick">${esc(f.rel || 'Family')}${me && me.id !== f.id && me.id !== 'me' ? '' : ''}</div><h2 style="font-size:46px">${esc(f.call)}</h2>${f.zh ? `<div class="zh" style="font-size:26px;color:#9a6327">${esc(f.zh)}</div>` : ''}</div></div>
-        <dl class="facts"><dt>Full name</dt><dd>${esc(f.name || '—')}${f.zh ? ' · ' + esc(f.zh) : ''}</dd>
+      l: `<div style="display:flex;gap:24px;align-items:center"><div class="portrait">${face(f, true)}</div><div><div class="kick">${esc(f.rel || 'Family')}${me && me.id !== f.id && me.id !== 'me' ? '' : ''}</div><h2 data-i18n-skip style="font-size:46px">${esc(f.call)}</h2>${f.zh ? `<div class="zh" style="font-size:26px;color:#9a6327">${esc(f.zh)}</div>` : ''}</div></div>
+        <dl class="facts"><dt>Full name</dt><dd data-i18n-skip>${esc(f.name || '—')}${f.zh ? ' · ' + esc(f.zh) : ''}</dd>
         <dt>Relationship</dt><dd>${esc(f.rel || '—')}${me && f.id !== me.id ? ` <span class="dim">(to ${esc(me.call === 'Jia Hui' || !me.call ? 'Jia Hui' : me.call)})</span>` : ''}</dd>
         <dt>Born</dt><dd>${esc(f.born || 'unknown')}${f.id === 'sample' ? ', Ipoh, Perak' : ''}</dd>
         <dt>Birthplace / home</dt><dd>${esc(f.id === 'sample' ? 'Ipoh, Perak · now Cheras, Kuala Lumpur' : f.place || '—')}</dd>
@@ -319,10 +363,10 @@ const SPREAD = {
         <dt>Chapters</dt><dd>${chs.length}${drs.length ? ` · ${drs.filter(d => d.status === 'draft').length} draft${drs.filter(d => d.status === 'draft').length === 1 ? '' : 's'}` : ''}</dd>
         ${u ? `<dt>User</dt><dd>🔗 ${esc(u.name)}${u.elder ? '<span class="badge">Elderly mode</span>' : ''}</dd>` : ''}</dl>
         <div class="prow"><button class="btn amb" data-act="talk" data-id="${esc(f.id)}">📞 Talk with ${esc(f.call)}</button><button class="btn" data-act="addStory" data-id="${esc(f.id)}">+ Add a story</button><button class="btn sm ghost" data-act="editPerson" data-id="${esc(f.id)}">✎ Edit</button></div>
-        ${(f.mem || []).length ? `<div class="yw"><div class="lab" style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8d4f14;font-weight:600">What the family remembers</div>${f.mem.map(m => `<div class="mem">"${esc(m[1])}" <span class="dim" style="font-family:var(--sans);font-size:12px">· ${esc(m[0])}</span></div>`).join('')}</div>` : ''}`,
+        ${(f.mem || []).length ? `<div class="yw"><div class="lab" style="font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:#8d4f14;font-weight:600">What the family remembers</div>${f.mem.map(m => `<div class="mem">"${esc(m[1])}" <span class="dim" style="font-family:var(--sans);font-size:14px">· ${esc(m[0])}</span></div>`).join('')}</div>` : ''}`,
       r: `<div class="kick">${esc(f.call)}'s chapters</div><h3>${chs.length ? 'Contents' : 'No chapters yet'}</h3>
         <ul class="toc">${chs.map((c, k) => { const ci = chIdx(f.id, c.id); return `<li><span class="yr">${esc(yl(c))}</span><button data-act="goto" data-i="${ci}">${k + 1}. ${esc(c.title)}</button>${recFor(c) ? ' <span title="Has a real recording">🎙</span>' : ''}<span class="dots"></span><span class="pg">${pg(ci)[0]}</span></li>`; }).join('')}
-        ${drs.map(d => { const di = draftIdx(d.id); return `<li><span class="yr">${esc(d.y || '')}</span><button data-act="goto" data-i="${di}">${esc(d.title)}</button>${d.status === 'draft' ? '<span class="dr">DRAFT</span>' : ''}<span class="dots"></span><span class="pg">${pg(di)[0]}</span></li>`; }).join('')}</ul>
+        ${drs.map(d => { const di = draftIdx(d.id); return `<li><span class="yr">${esc(d.y || '')}</span><button data-act="goto" data-i="${di}" data-i18n-skip>${esc(d.title)}</button>${d.status === 'draft' ? '<span class="dr">DRAFT</span>' : ''}<span class="dots"></span><span class="pg">${pg(di)[0]}</span></li>`; }).join('')}</ul>
         ${chs.length ? `<div class="prow"><button class="btn amb" data-act="goto" data-i="${chIdx(f.id, chs[0].id)}">Open chapter 1${chs[0].y ? ' · ' + chs[0].y : ''} →</button></div>` : `<p class="dim">Add the first story by talking with ${esc(f.call)} or typing it in.</p>`}
         ${(f.traits || []).length ? `<div class="yw"><div class="lab">In her own way</div>${f.traits.map(t => `<span class="chip"><span class="zh">${esc(t.zh)}</span> ${esc(t.en)}</span>`).join('')}</div>` : ''}`,
     };
@@ -334,20 +378,21 @@ const SPREAD = {
     const tr = S.lang === 'ms' ? c.ms : S.lang === 'en' ? c.en : '';
     const clauses = splitClauses(c.o || '');
     const link = c.link && pById(b, c.link.pid);
+    const context = window.FamilyHistory?.contexts.find(x => x.id === c.context);
     return {
       lc: 'chl',
       l: `<div class="scene">${c.photo ? `<img src="${esc(c.photo)}" alt="Family photo for ${esc(c.title)}">` : svgScene(c.scene)}</div>
         <div class="cap"><div class="kick">${esc(f.call)} · Chapter ${s.n} · ${esc(yl(c))}${age !== null && age >= 0 ? ` · ${age === 0 ? 'the year she was born' : 'age ' + age}` : ''}</div>
         <h2>${esc(c.title)}</h2><div class="where">${esc(c.place || '')}</div>
         ${(c.people || []).length ? `<div style="margin-top:10px">${c.people.map(p => `<span class="chip">${esc(p)}</span>`).join('')}</div>` : ''}</div>`,
-      r: `<div class="narr"><div class="lab">${rec ? `🎙 ${esc(f.call)}'s own voice · real recording` : 'Narration'}</div>
+      r: `${c.sample ? '<p class="sample-notice">Fictional sample story · Written for the demo. The personal account is imagined.</p>' : ''}${context ? `<details class="history-context"><summary>Historical background and source</summary><p>${esc(context.text)}</p><a href="${esc(context.url)}" target="_blank" rel="noopener noreferrer">${esc(context.source)}</a></details>` : ''}<div class="narr"><div class="lab">${rec ? `🎙 ${esc(f.call)}'s own voice · real recording` : 'Narration'}</div>
           ${rec ? `<div class="player"><button class="pbtn" data-act="play" data-cid="${esc(c.id)}" aria-label="Play ${esc(f.call)}'s recording">▶</button><div class="bar" id="wave" data-act="seek">${waveBars(c.o || c.id)}</div><span class="ptime" id="ptime">0:00</span></div>`
-              : `<div class="soon"><span class="dotc">🎙</span><span>Recording coming soon. ${esc(f.call)}'s words are below.</span></div>`}</div>
-        <div class="yw"><div class="lab">原文 · ${esc(f.call)}'s exact words${c.lang ? ' (' + esc(c.lang) + ')' : ''}</div><div class="orig" id="orig">${clauses.map((t, k) => `<span class="cl" data-k="${k}">${esc(t)}</span>`).join('')}</div>
+              : `<div class="soon"><span class="dotc">🎙</span><span>${c.sample ? 'No audio accompanies this fictional account.' : `Recording coming soon. ${esc(f.call)}'s words are below.`}</span></div>`}</div>
+        <div class="yw"><div class="lab">${c.sample ? 'Sample dialogue · 原文' : `原文 · ${esc(f.call)}'s exact words${c.lang ? ' (' + esc(c.lang) + ')' : ''}`}</div><div class="orig" id="orig">${clauses.map((t, k) => `<span class="cl" data-k="${k}">${esc(t)}</span>`).join('')}</div>
         ${tr ? `<div class="trans">${esc(tr)}</div>` : ''}</div>
         ${link ? `<p style="margin-top:14px">↪ <button class="lnk" data-act="gotoCh" data-pid="${esc(c.link.pid)}" data-cid="${esc(c.link.cid)}">${esc(c.link.label)}</button></p>` : ''}
         <div class="prow"><button class="btn sm" data-act="more" data-pid="${esc(f.id)}" data-cid="${esc(c.id)}">More ⋯</button><button class="btn sm" data-act="talkMore" data-pid="${esc(f.id)}" data-cid="${esc(c.id)}">Add more to this story</button><button class="btn sm ghost" data-act="goto" data-i="${personIdx(f.id)}">${esc(f.call)}'s page</button></div>
-        <div class="origin"><b>Where this comes from.</b> ${rec ? (rec.origin === 'attached' ? `Narration: a recording of ${esc(f.call)} attached by the family.` : `Narration: ${esc(f.call)}'s own recorded voice (${esc(c.id)}), unedited.`) : 'Narration: no recording yet; nothing is read aloud in her place.'} 原文: ${c.src ? 'exact words from ' + esc(c.src) : 'as told by ' + esc(f.call)}. ${tr ? (S.lang === 'ms' ? 'Malay' : 'English') + ' translation: supporting copy, not her words.' : ''} ${c.by ? 'Added by ' + esc(c.by) + '.' : ''}${rec ? ' <span class="dim">The highlight follows the recording approximately.</span>' : ''}</div>`,
+        <div class="origin"><b>Where this comes from.</b> <span>${rec ? (rec.origin === 'attached' ? `Narration: a recording of ${esc(f.call)} attached by the family.` : `Narration: ${esc(f.call)}'s own recorded voice (${esc(c.id)}), unedited.`) : 'Narration: no recording yet; nothing is read aloud in her place.'}</span> <span>${c.sample ? 'Text: fictional dialogue written for the demo.' : c.src ? `Original text: exact words from ${esc(c.src)}.` : `Original text: as told by ${esc(f.call)}.`}</span> ${tr ? `<span>${S.lang === 'ms' ? 'Malay' : 'English'} translation: supporting copy, not her words.</span>` : ''} ${c.by ? `<span>Added by ${esc(c.by)}.</span>` : ''}${rec ? ' <span class="dim">The highlight follows the recording approximately.</span>' : ''}</div>`,
     };
   },
   draft(b, s) {
@@ -359,12 +404,12 @@ const SPREAD = {
       lc: 'chl',
       l: `<div class="scene">${svgScene(d.scene || 'generic')}</div>
         <div class="cap">${pub ? '' : '<span class="draftrib">DRAFT · NOT YET PUBLISHED</span>'}<div class="kick" style="margin-top:10px">${esc(f.call)} · ${pub ? 'New chapter' : 'New page'}${d.y ? ' · ' + esc(d.y) : ''}</div><h2>${esc(d.title)}</h2><div class="where">${esc(d.place || '')}</div>
-        <p style="font-size:13px;opacity:.85;margin-top:10px">${d.origin === 'typed' ? 'Typed in by ' + esc(d.by || 'the family') : d.origin === 'rehearsal' ? 'Rehearsal script (not a live recording)' : 'Recorded in a Rooted call'} · ${new Date(d.created).toLocaleString()}</p></div>`,
-      r: `<div class="narr"><div class="lab">${d.audio && d.audio.length ? `🎙 ${esc(f.call)}'s voice · recorded in the call` : 'No recording'}</div>
-          ${(d.audio || []).map((a, k) => `<audio controls preload="metadata" src="${esc(a.url)}" aria-label="Recording part ${k + 1}"></audio>`).join('') || `<p class="dim" style="font-size:13px;margin:6px 0 0">${d.origin === 'rehearsal' ? 'This was a rehearsal with scripted text, so there is no recording.' : 'There is no audio for this page.'}</p>`}</div>
+        <p style="font-size:14px;opacity:.85;margin-top:10px">${d.origin === 'typed' ? 'Typed in by ' + esc(d.by || 'the family') : d.origin === 'rehearsal' ? 'Rehearsal script (not a live recording)' : 'Recorded in a Rooted call'} · <time data-i18n-skip datetime="${new Date(d.created).toISOString()}">${window.I18n ? I18n.formatDate(d.created) : new Date(d.created).toLocaleString()}</time></p></div>`,
+      r: `${d.questionText ? `<div class="yw"><div class="lab">A question from the family</div><p>${esc(d.questionText)}</p></div>` : ''}<div class="narr"><div class="lab">${d.audio && d.audio.length ? `🎙 ${esc(f.call)}'s voice · recorded in the call` : 'No recording'}</div>
+          ${(d.audio || []).map((a, k) => `<audio controls preload="metadata" src="${esc(a.url)}" aria-label="Recording part ${k + 1}"></audio>`).join('') || `<p class="dim" style="font-size:14px;margin:6px 0 0">${d.origin === 'rehearsal' ? 'This was a rehearsal with scripted text, so there is no recording.' : 'There is no audio for this page.'}</p>`}</div>
         <div class="yw"><div class="lab">原文 · ${esc(f.call)}'s exact words${d.origin === 'call' ? ' (live transcript, unedited)' : ''}</div><div class="orig" style="font-size:19px">${esc(d.original || '—').replace(/\n/g, '<br>')}</div>${tr ? `<div class="trans">${esc(tr)}</div>` : ''}</div>
-        ${d.sum ? `<div class="yw"><div class="lab">Story notes · edited prose${d.aiSource && d.aiSource !== 'demo' && d.aiSource !== 'none' ? ' suggested by AI' : ''}</div><p style="font-family:var(--serif);font-size:17px;margin:0">${esc(d.sum)}</p></div>` : ''}
-        ${(d.transcript || []).length ? `<details style="margin-top:12px"><summary class="dim" style="cursor:pointer">Full call transcript (${d.transcript.length} lines)</summary>${d.transcript.map(m => `<div class="tline ${m.role}"><b>${m.role === 'me' ? esc(f.call) : 'Rooted'}</b>${esc(m.text)}</div>`).join('')}</details>` : ''}
+        ${d.sum ? `<div class="yw"><div class="lab">Story notes · edited prose${d.aiSource && d.aiSource !== 'demo' && d.aiSource !== 'none' ? ' suggested by AI' : ''}</div><p data-i18n-skip style="font-family:var(--serif);font-size:17px;margin:0">${esc(d.sum)}</p></div>` : ''}
+        ${(d.transcript || []).length ? `<details style="margin-top:12px"><summary class="dim" style="cursor:pointer">Full call transcript (${d.transcript.length} lines)</summary>${d.transcript.map(m => `<div class="tline ${m.role}"><b>${m.control ? 'Question choice' : m.role === 'me' ? esc(f.call) : 'Rooted'}</b>${esc(m.text)}</div>`).join('')}</details>` : ''}
         <div class="prow">${pub ? '' : `<button class="btn amb sm" data-act="publish" data-id="${esc(d.id)}">Publish to the book</button>`}<button class="btn sm" data-act="editDraft" data-id="${esc(d.id)}">Edit details</button><button class="btn sm ghost" data-act="discard" data-id="${esc(d.id)}">${pub ? 'Remove' : 'Discard draft'}</button></div>
         <div class="origin">${pub ? 'Published by the family.' : 'Only the family sees drafts. Edit or discard before publishing.'} Her recording and exact words are kept together; translations and notes are kept separately.</div>`,
     };
@@ -454,7 +499,7 @@ async function showElder(bid, pid) {
   const chs = chOf(f);
   $('#vElder').innerHTML = `<div class="elderwrap">
     <div class="portrait">${face(f)}</div>
-    <h1>${esc(f.call)} <span class="zh">${esc(f.zh || '')}</span></h1>
+    <h1 data-i18n-skip>${esc(f.call)} <span class="zh">${esc(f.zh || '')}</span></h1>
     <p class="dim" style="font-size:20px;margin:0">${esc(b.title)} · ${chs.length} 个故事 stories</p>
     <div class="ebtns">
       <button class="ebig prim" data-act="elderContinue" data-b="${esc(b.id)}" data-id="${esc(f.id)}" ${last ? '' : 'disabled style="opacity:.5"'}><span class="zh">继续上次的故事</span><small>Continue last story</small>${lastMe ? `<span class="mem2 zh">上次讲到：「${esc(lastMe.text.slice(-22))}」</span>` : '<span class="mem2">没有未讲完的故事</span>'}</button>
@@ -468,7 +513,7 @@ function usersModal() {
   openModal(`<div class="kick">Who's using Rooted?</div><h2>Switch user</h2>
    <p class="lead">Each person in a family book can be linked to one user. Switching changes whose books you see and what "you" means in each tree.</p>
    ${S.users.map(u => { const bs = S.books.filter(b => b.films.some(f => f.user === u.id)); const by = u.by && userOf(u.by); return `<div class="urow"><div class="av">${esc(u.name[0])}</div><div class="nm"><b>${esc(u.name)}</b>${u.elder ? ' <span class="chip" style="margin:0 0 0 6px">Elderly mode</span>' : ''}<small>${bs.length ? 'In ' + bs.map(b => esc(b.title)).join(', ') : 'Not in a book yet'}${by ? ' · created by ' + esc(by.name) : ''}</small></div>${u.id === S.cur ? '<span class="chip">Using now</span>' : `<button class="btn sm" data-act="switchUser" data-id="${esc(u.id)}">Switch</button>`}</div>`; }).join('')}
-   <p class="lead" style="font-size:12px;margin-top:16px">Sample users, made up for the demo.</p>`);
+   <p class="lead" style="font-size:14px;margin-top:16px">Sample users, made up for the demo.</p>`);
 }
 function switchUser(id) {
   const u = userOf(id); if (!u) return;
@@ -530,11 +575,11 @@ function addStoryModal(pid) {
    <label class="field"><span>${esc(f.call)}'s own words (原文), exactly as said</span><textarea name="original" required placeholder="天还没亮就起身做 kuih…"></textarea></label>
    <label class="field"><span>English translation (optional, kept separately)</span><textarea name="en"></textarea></label>
    <label class="field"><span>Scene</span><select name="scene">${SCENES.map(k => `<option value="${k}">${SCENE_LBL[k]}</option>`).join('')}</select></label>
-   <div class="rbtns"><button class="btn amb" type="submit">Save as a draft page</button></div></form>`, el => {
+   ${window.TopicGuide ? TopicGuide.choices() : ''}<div class="rbtns"><button class="btn amb" type="submit">Save as a draft page</button></div></form>`, el => {
     $('#typeIt', el).onclick = () => { $('#sf', el).hidden = false; $('#sf input', el).focus(); };
     $('#sf', el).onsubmit = async e => {
       e.preventDefault(); const fd = new FormData(e.target), g = k => String(fd.get(k) || '').trim();
-      const d = await api('/api/drafts', { method: 'POST', body: { book: b.id, person: pid, title: g('title'), y: g('y'), place: g('place'), original: g('original'), en: g('en'), scene: g('scene'), origin: 'typed', by: U().name } });
+      const d = await api('/api/drafts', { method: 'POST', body: { book: b.id, person: pid, title: g('title'), y: g('y'), place: g('place'), original: g('original'), en: g('en'), scene: g('scene'), origin: 'typed', topicIds: fd.getAll('topicIds'), by: U().name } });
       closeModal(); await loadDrafts(b.id); BK.L = spreads(b); toast('Saved as a draft page'); go(draftIdx(d.id));
     };
   });
@@ -543,7 +588,7 @@ function moreModal(pid, cid) {
   const b = bookById(BK.bid), f = pById(b, pid), c = f.ch.find(x => x.id === cid), n = chOf(f).findIndex(x => x.id === cid) + 1;
   const locked = !!c.src;
   openModal(`<div class="kick">Chapter ${n} · ${esc(yl(c))}</div><h2>${esc(c.title)}</h2><p class="dim">${esc(c.place || '')}</p>
-   ${c.sum ? `<p style="font-family:var(--serif);font-size:20px;border-left:2px solid var(--amb);padding-left:14px">${esc(c.sum)}</p><p class="dim" style="font-size:12px">Story notes: edited prose written by the family, not ${esc(f.call)}'s words.</p>` : ''}
+   ${c.sum ? `<p data-i18n-skip style="font-family:var(--serif);font-size:20px;border-left:2px solid var(--amb);padding-left:14px">${esc(c.sum)}</p><p class="dim" style="font-size:14px">Story notes: edited prose written by the family, not ${esc(f.call)}'s words.</p>` : ''}
    ${(c.people || []).length ? `<div class="kick" style="margin-top:16px">People in this chapter</div><div style="margin-top:8px">${c.people.map(p => `<span class="chip">${esc(p)}</span>`).join('')}</div>` : ''}
    ${(c.ask || []).length ? `<div class="kick" style="margin-top:16px">Ask ${esc(f.call)} next time</div>${c.ask.map(q => `<p style="font-family:var(--serif);font-size:19px;border-left:2px solid var(--amb);padding-left:12px;margin:8px 0">${esc(q)}</p>`).join('')}` : ''}
    <div class="rbtns"><button class="btn" data-act="talkMore" data-pid="${esc(pid)}" data-cid="${esc(cid)}">Add more to this story</button></div>
@@ -552,7 +597,7 @@ function moreModal(pid, cid) {
    <label class="field"><span>Story notes (edited prose)</span><textarea name="sum">${esc(c.sum || '')}</textarea></label>
    <label class="field"><span>原文 · exact words${locked ? ' (locked: comes from ' + esc(c.src) + ', edit that file to change it)' : ''}</span><textarea name="o" ${locked ? 'readonly' : ''}>${esc(c.o || '')}</textarea></label>
    <label class="field"><span>English translation</span><textarea name="en">${esc(c.en || '')}</textarea></label>
-   <div class="rbtns"><button class="btn amb" type="submit">Save changes</button></div></form>
+   ${window.TopicGuide ? TopicGuide.choices(TopicGuide.tagsFor(c)) : ''}<div class="rbtns"><button class="btn amb" type="submit">Save changes</button></div></form>
    <div class="kick" style="margin-top:24px">${esc(f.call)}'s real voice</div><p class="lead" style="font-size:14px">${recFor(c) ? 'This chapter already plays a real recording. You can replace it with another real recording.' : 'Attach a real recording of ' + esc(f.call) + ' telling this story (for example a WhatsApp voice note). It will be labelled as attached by the family.'}</p>
    <label class="btn" style="display:inline-block">Attach recording<input type="file" accept="audio/*,video/mp4" id="recUp" hidden></label>
    <div class="kick" style="margin-top:24px">A real photo</div><p class="lead" style="font-size:14px">Replace the drawn scene with a photo from the family album (kept in this browser).</p>
@@ -560,7 +605,7 @@ function moreModal(pid, cid) {
     $('#cf', el).onsubmit = e => {
       e.preventDefault(); const fd = new FormData(e.target), g = k => String(fd.get(k) || '').trim();
       const y = Number(g('y')); if (y) { c.y = y; c.today = false; }
-      c.title = g('title') || c.title; c.place = g('place'); c.sum = g('sum'); c.en = g('en'); if (!locked) c.o = g('o'); c.edited = true;
+      c.title = g('title') || c.title; c.place = g('place'); c.sum = g('sum'); c.en = g('en'); if (!locked) c.o = g('o'); c.edited = true; c.topicIds = fd.getAll('topicIds');
       save(); closeModal(); BK.L = spreads(b); go(chIdx(pid, cid)); draw(); toast('Chapter saved');
     };
     $('#recUp', el).onchange = async e => {
@@ -581,9 +626,9 @@ function editDraftModal(did) {
    <label class="field"><span>English translation</span><textarea name="en">${esc(d.en || '')}</textarea></label>
    <label class="field"><span>原文 · fix speech-recognition mistakes only (keep her words)</span><textarea name="original">${esc(d.original || '')}</textarea></label>
    <label class="field"><span>Scene</span><select name="scene">${SCENES.map(k => `<option value="${k}" ${d.scene === k ? 'selected' : ''}>${SCENE_LBL[k]}</option>`).join('')}</select></label>
-   <div class="rbtns"><button class="btn amb" type="submit">Save</button></div></form>`, el => {
+   ${window.TopicGuide ? TopicGuide.choices(d.topicIds) : ''}<div class="rbtns"><button class="btn amb" type="submit">Save</button></div></form>`, el => {
     $('#df', el).onsubmit = async e => {
-      e.preventDefault(); const fd = new FormData(e.target), body = Object.fromEntries(fd.entries()); body.y = Number(body.y) || null;
+      e.preventDefault(); const fd = new FormData(e.target), body = Object.fromEntries(fd.entries()); body.y = Number(body.y) || null; body.topicIds = fd.getAll('topicIds');
       await api('/api/drafts/' + did, { method: 'PUT', body }); await loadDrafts(b.id); closeModal(); BK.L = spreads(b); go(draftIdx(did)); draw(); toast('Draft updated');
     };
   });
@@ -654,7 +699,16 @@ document.addEventListener('click', async e => {
     case 'editDraft': return editDraftModal(id);
     case 'talk': closeModal(); return talkChoice(BK.bid || S.book, id);
     case 'talkMore': { closeModal(); const b = bookById(BK.bid), f = pById(b, t.dataset.pid), c = f.ch.find(x => x.id === t.dataset.cid); return window.Call.startNew(b.id, f.id, { topic: `${yl(c)} · ${c.title}`, about: c }); }
-    case 'publish': await api('/api/drafts/' + id, { method: 'PUT', body: { status: 'published' } }); await loadDrafts(BK.bid); BK.L = spreads(bookById(BK.bid)); draw(); return toast('Published to the family book');
+    case 'publish': {
+      t.disabled = true;
+      try {
+        await api('/api/drafts/' + id, { method: 'PUT', body: { status: 'published' } });
+        await loadDrafts(BK.bid);
+        BK.L = spreads(bookById(BK.bid)); draw();
+        toast('Published to the family book');
+      } catch (error) { toast(error.message); t.disabled = false; }
+      return;
+    }
     case 'discard': return confirm2(t, 'Tap again to discard', async () => { await api('/api/drafts/' + id, { method: 'DELETE' }); await loadDrafts(BK.bid); const pid = BK.L[BK.i].pid; BK.L = spreads(bookById(BK.bid)); BK.i = Math.min(personIdx(pid), BK.L.length - 1); draw(); toast('Draft discarded'); });
     case 'switchUser': return switchUser(id);
     case 'toggleReduced': S.reduced = !S.reduced; save(); document.body.classList.toggle('reduced', S.reduced); return settingsModal();
@@ -694,6 +748,17 @@ $('#tBack').onclick = () => nav('#/shelf');
 $('#tElder').onclick = toggleElder;
 $('#tUser').onclick = usersModal;
 $('#tGear').onclick = settingsModal;
+const syncHeaderSpace = () => {
+  const header = $('#top');
+  const height = !header.hidden && getComputedStyle(header).position === 'fixed' ? header.getBoundingClientRect().height : 0;
+  document.documentElement.style.setProperty('--header-space', height + 'px');
+};
+new ResizeObserver(syncHeaderSpace).observe($('#top'));
+window.addEventListener('resize', syncHeaderSpace);
+
+if ($('#tDiscover')) $('#tDiscover').onclick = () => nav('#/discover/' + S.book);
+if ($('#tQuestions')) $('#tQuestions').onclick = () => nav('#/questions/' + S.book);
+if ($('#tTimeline')) $('#tTimeline').onclick = () => nav('#/timeline/' + S.book);
 $('#tLang').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.lang = b.dataset.l; save(); $$('#tLang button').forEach(x => x.classList.toggle('on', x === b)); if (document.body.classList.contains('v-book')) { const playing = Player.a && !Player.a.paused; if (!playing) draw(); else toast('Translation will switch when the recording stops'); } };
 
 function updatePill() {
@@ -709,6 +774,7 @@ window.Rooted = { S: () => S, save, api, APP, nav, route, toast, bookById, pById
   if (RESET_P) await RESET_P;
   const [cfg, man, sc] = await Promise.all([api('/api/config').catch(() => null), api('/api/manifest').catch(() => ({})), api('/api/scripts').catch(() => null)]);
   APP.config = cfg; APP.manifest = man || {}; APP.scripts = sc;
+  window.FamilyHistory?.install(S);
   applyScripts(); save();
   route();
 })();

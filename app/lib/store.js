@@ -14,6 +14,7 @@ export class Store {
   load() {
     try { this.db = JSON.parse(fs.readFileSync(this.file, 'utf8')); } catch { this.db = null; }
     if (!this.db || !this.db.sessions) this.reset();
+    if (!Array.isArray(this.db.questions)) { this.db.questions = seedQuestions(); this.save(); }
   }
   save() {
     const tmp = this.file + '.tmp';
@@ -22,10 +23,17 @@ export class Store {
   }
   reset() {
     for (const f of fs.existsSync(this.recDir) ? fs.readdirSync(this.recDir) : []) fs.rmSync(path.join(this.recDir, f), { force: true });
-    this.db = { version: 1, sessions: seedSessions(), drafts: [] };
+    this.db = { version: 2, sessions: seedSessions(), drafts: [], questions: seedQuestions() };
     this.save();
   }
   id(prefix) { return prefix + '_' + crypto.randomBytes(6).toString('hex'); }
+}
+
+function seedQuestions() {
+  return [
+    { id: 'q_sample_kuih', book: 'b_lim', person: 'sample', text: 'Ah Ma, how did you and Ah Kong first get to know each other at the kuih stall?', by: 'Jia Hui', status: 'pending', sample: true, created: Date.now() },
+    { id: 'q_sample_recipe', book: 'b_lim', person: 'mama', text: 'What is one family recipe you would like us to remember?', by: 'Jia Hui', status: 'pending', sample: true, created: Date.now() },
+  ];
 }
 
 // One unfinished conversation with Ah Ma from three days before, so "继续上次的故事" has something real to pick up.

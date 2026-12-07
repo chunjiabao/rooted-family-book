@@ -1,5 +1,29 @@
 # Rooted · 林家家史书 (the app)
 
+## Integrated branch
+
+This branch combines the family-question, discovery, timeline, translation, and readability work with main's permanent Lim portraits, demo-reset guard, ILMU conversation provider, and ElevenLabs speech providers. A manually selected speech language takes priority over the interface language. Question-button actions are labelled separately from the storyteller's words and are excluded from the story text and AI story suggestions.
+
+## Family questions and timeline
+
+The interface can be switched between **English**, **中文**, and **Bahasa Melayu** from the landing page, top navigation, or an open dialog. The preference is saved in this browser. Language changes update labels in place, preserving entered form values, page position, and live call state. Original stories, personal questions, and transcripts retain their source text; the existing book translation controls choose supporting English/Malay text or original-only reading separately.
+
+The selected interface language supplies the default speech-recognition language and opening greeting for a new call. A manually selected speech language or an active call keeps its current setting. Interface translations are maintained in `public/messages.js`, with in-place rendering and source-content exclusions in `public/i18n.js`. New interface copy should receive entries for Chinese and Malay. The Node app loads these automatically.
+
+New calls now offer the oldest available pending question for that person, naming the family member who asked. The storyteller can answer, leave it for another day (offers pause for 24 hours), just chat for this session, or set the question aside. Common Mandarin, English, and Malay choice phrases work through the transcript, alongside explicit buttons. Continuing a conversation or adding to a chapter preserves that conversation instead of offering a new question. Set-aside questions can be restored from the inbox. Review includes a checkbox so an unrelated story can be saved without marking the question answered.
+
+**Discover** opens five topic bars, also shown below bookshelf updates. Each counts three predefined conversation topics with saved stories for the selected person. Existing sample chapters have curated tags. New stories inherit tags from discovery questions, and families can change topics in review, draft editing, or chapter editing. Drafts and rehearsals do not increase coverage. Opening a bar shows source stories and prompts that can be sent to the inbox. Counts describe this prompt catalogue, rather than the completeness of a person's life.
+
+The Node app now has **Questions** and **Timeline** in the top navigation. A question can be answered through the existing call or with a typed draft. Publishing marks the question answered and links back to the book. Removing that answer returns the question to pending. The shelf shows pending questions and recently published stories.
+
+The timeline combines the book's dated chapters with newly published stories. Unknown years stay undated. The Lim sample book includes two new fictional accounts, set during the invasion of Malaya and May 1969. Each is labelled as fictional dialogue, with separate historical context linked to the Australian War Memorial or The Star / R.AGE. No recording is supplied for these fictional accounts. Existing original scripts and recordings retain their provenance.
+
+Recording requires an explicit agreement before starting. Review allows transcript corrections while retaining the full original call transcript. Session saves and typed question answers support retries without duplicate drafts. Discarding an unsaved call deletes its session and recording files.
+
+Run `npm test` for the HTTP regression suite. It uses temporary data and a local test server. Run `npm run check` for the original preflight. Test real microphone capture, browser recognition, and your configured AI provider on the presentation device before the demo.
+
+Family/person edits still live in this browser. Questions, sessions, and drafts live on the Node server. Authentication, family access enforcement, and durable hosted storage remain future work. These additions target the standalone Node app. The removed legacy Artifact bundle remains excluded.
+
 A laptop-first web app with a small Node server. It is the interactive family book from the brief: the bookshelf, the Lim family book (introduction, family tree, people, contents and numbered chapters), Ah Ma's **real `am1` recording** with her 原文, Elderly mode, a voice call with a **live microphone transcript** and AI replies, and saving the call as a **draft page** in Ah Ma's book.
 
 ## Quick start

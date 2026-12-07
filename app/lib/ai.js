@@ -81,12 +81,12 @@ function langRule(l) {
   return CALL_LANGS[l] || '- The speech language for this call is Mandarin (华语).';
 }
 
-export function systemPrompt({ person, mode, memory, chapters, listener, callLang }) {
+export function systemPrompt({ person, mode, memory, chapters, listener, callLang, question, questionOffer, questionDecision, responseLanguage }) {
   const known = (chapters || []).map(c => `- ${c.year || 'today'} · ${c.title}${c.place ? ' · ' + c.place : ''}: ${c.o || c.en || ''}`).join('\n');
   return `You are Rooted's listening companion: a warm, patient Malaysian friend on a voice call with ${personLine(person)}. Her grandchild ${listener || 'the family'} set up this call so her own stories can go into the family book in her own words.
 
 How you talk:
-${langRule(callLang)}
+${langRule(callLang || responseLanguage)}
 - Reply in the language she just used. If she speaks Mandarin, answer in simple, spoken Malaysian Mandarin (simplified characters); Malaysian words like kuih, pasar, ubi kayu, MCO, lah, aiya are normal, never correct or explain them. If she mixes Hokkien, Malay or English, you may mix gently too.
 - This is a relaxed chit-chat, like a grandchild sitting with her over kopi, NOT an interview. Talk WITH her, not AT her.
 - Keep each reply short and spoken: one to three sentences. No lists, no markdown, no emojis, no stage directions.
@@ -104,6 +104,10 @@ ${mode === 'more'
     : mode === 'continue'
     ? `This call CONTINUES an unfinished earlier conversation. Concise memory of what she already said:\n${memory || '(none)'}\nPick up gently from where she stopped; do not make her repeat herself.`
     : `This is a NEW story session. Begin by asking, openly and warmly, what she feels like sharing today. Do not suggest a fixed topic list.`}
+
+${questionOffer ? `A question is waiting from ${questionOffer.by}: "${questionOffer.text}". Offer it in her language, name who asked, and ask if she feels like answering today. She can leave it for later, set it aside, or just chat. Await her choice; do not assume she agreed.` : ''}
+${['later', 'dismiss', 'chat'].includes(questionDecision) ? 'She chose to skip the family question today. Follow her topic. Do not bring that question back in this conversation.' : ''}
+${question ? `A relative would like to ask: "${question}". Offer this question gently in her language at the opening. She can skip it or choose another topic. Never assume its premise is true.` : ''}
 
 Stories already in her book (she has told these before; do not quiz her on them, but you may connect if she brings them up):
 ${known || '(none yet)'}`;
@@ -179,7 +183,7 @@ async function openaiText(cfg, system, messages, maxTokens) {
 /* ------------------------------------------------------------------ draft suggestion */
 
 export async function suggestChapter(cfg, { person, transcript, memory }) {
-  const herWords = transcript.filter(m => m.role === 'me').map(m => m.text).join('\n');
+  const herWords = transcript.filter(m => m.role === 'me' && !m.control).map(m => m.text).join('\n');
   if (cfg.provider === 'demo' || !herWords.trim()) return { ...demoSuggest(person, transcript), source: 'demo' };
   const system = `You help a family turn a recorded conversation into a DRAFT chapter for their family book. Use only what the storyteller actually said. Never invent details, dates, names or history. If the year or place was not said, leave it empty. Respond with JSON only, no code fences.`;
   const user = `Storyteller: ${personLine(person)}
@@ -253,17 +257,38 @@ function clip(s, n = 14) {
   return last.length > n ? last.slice(-n) : last;
 }
 
-export function demoReply({ person, mode, messages = [], phase, memory }) {
+export function demoReply({ person, mode, messages = [], phase, memory, question, questionOffer, questionDecision, responseLanguage }) {
   const name = person?.call || 'Ah Ma';
   const mine = messages.filter(m => m.role === 'me');
   const asked = messages.filter(m => m.role === 'ai').map(m => m.text);
   const last = mine[mine.length - 1]?.text || '';
-  const zh = isZh(last) || (!last && isZh(person?.zh || '')) || /Mandarin|Hokkien|华语/.test(person?.lang || '');
+  const zh = last ? isZh(last) : responseLanguage ? responseLanguage.startsWith('zh') : isZh(person?.zh || '') || /Mandarin|Hokkien|华语/.test(person?.lang || '');
+  if (!zh && responseLanguage === 'ms-MY') {
+    if (phase === 'greet' || !mine.length) {
+      if (questionOffer) return { reply: `${name}, ${questionOffer.by} ingin bertanya: ${questionOffer.text} Mahu berkongsi hari ini, lain kali, atau berbual tentang perkara lain?`, end: false };
+      if (question) return { reply: `${name}, keluarga ingin bertanya: ${question} Mahu berkongsi? Anda boleh memilih kisah lain.`, end: false };
+      if (mode === 'continue') return { reply: `${name}, selamat kembali. Mahu sambung kisah yang belum selesai?`, end: false };
+      return { reply: `${name}, apakah kisah yang ingin anda kongsi hari ini? Ceritakan apabila anda bersedia.`, end: false };
+    }
+    if (['later', 'chat', 'dismiss'].includes(questionDecision) && /hari lain|berbual sahaja|ketepikan/i.test(last)) return { reply: 'Baiklah. Apakah yang ingin anda kongsi hari ini?', end: false };
+    if (/cukup|penat|berhenti|selamat tinggal|stop|bye/i.test(last)) return { reply: `Terima kasih, ${name}. Kisah ini akan disimpan sebagai draf untuk keluarga semak. Berehat dahulu.`, end: true };
+    if (/tak ingat|tidak ingat|lupa/i.test(last)) return { reply: 'Tidak mengapa. Kita boleh berbual tentang perkara lain. Ambil masa anda.', end: false };
+    if (question && /^(ya|boleh|baik)/i.test(last)) return { reply: `Ambil masa anda. ${question}`, end: false };
+    return { reply: 'Saya sedang mendengar. Apakah yang paling anda ingat tentang masa itu?', end: false };
+  }
   if (phase === 'greet' || !mine.length) {
+    if (questionOffer) return { reply: zh ? `${name}，${questionOffer.by}有一个问题想问你：「${questionOffer.text}」今天想聊这个吗？也可以下次再说，或聊别的。` : `${name}, ${questionOffer.by} would love to ask: ${questionOffer.text} Would you like to talk about it today, leave it for later, or just chat?`, end: false };
+    if (question) return { reply: zh ? `${name}，家人想问你：「${question}」你想聊聊吗？也可以讲别的。` : `${name}, someone in the family would love to ask: ${question} Would you like to share? You can choose another story too.`, end: false };
     if (mode === 'more') return { reply: zh ? `${name}，这个故事你想再多讲一点吗？想到什么就讲什么。` : `${name}, would you like to tell me a bit more about this story? Anything that comes to mind.`, end: false };
     if (mode === 'continue' && !last) return { reply: zh ? `${name}，欢迎回来！我们继续上次的故事好吗？` : `Welcome back, ${name}! Shall we carry on from last time?`, end: false };
     if (mode === 'continue' && last) return { reply: zh ? `${name}，欢迎回来！上次你讲到「${clip(last, 16)}」，后来怎样了？` : `Welcome back, ${name}! Last time you were saying "${clip(last, 50)}". What happened after that?`, end: false };
     return { reply: zh ? `${name}，你好！今天想跟我讲什么故事？随便讲，想到什么就讲什么。` : `Hello ${name}! What would you like to tell me about today? Anything at all.`, end: false };
+  }
+  if (['later', 'chat', 'dismiss'].includes(questionDecision) && /下次|聊别的|不想回答|later|another day|just chat|set.*aside|don't ask/i.test(last)) {
+    return { reply: zh ? '好，我们聊别的。今天有什么想跟我分享的吗？' : 'Of course. What would you feel like sharing today?', end: false };
+  }
+  if (question && /^(可以|好[啊呀的吧]?|yes|sure|okay|ok|boleh)([\s，,。.!！]|$)/i.test(last)) {
+    return { reply: zh ? `好，慢慢讲。${question}` : `Take your time. ${question}`, end: false };
   }
   if (/不讲了|不要讲了|够了|累了|下次再讲|拜拜|bye|stop|enough|tired|that's all|cukup|penat/i.test(last)) {
     return { reply: zh ? `好，谢谢你，${name}。今天讲的我都会好好收着，先存成草稿给家里人看。你休息一下。` : `Thank you, ${name}. I'll keep everything you said today as a draft for the family. Have a good rest.`, end: true };
@@ -307,7 +332,7 @@ export function demoReply({ person, mode, messages = [], phase, memory }) {
 }
 
 function demoSuggest(person, transcript) {
-  const words = transcript.filter(m => m.role === 'me').map(m => m.text).join(' ');
+  const words = transcript.filter(m => m.role === 'me' && !m.control).map(m => m.text).join(' ');
   const ym = words.match(/\b(19[2-9]\d|20[0-2]\d)\b/);
   const y = ym ? ym[1] : /(九七|97)年/.test(words) ? '1997' : '';
   return {
