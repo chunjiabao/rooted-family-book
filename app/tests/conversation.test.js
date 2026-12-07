@@ -17,3 +17,10 @@ test('the demo introduces the question author and returns to an accepted questio
   const answer = demoReply({ person: { call: 'Ah Ma' }, question: 'Who taught you?', messages: [{ role: 'me', text: 'yes' }] });
   assert.match(answer.reply, /Who taught you/);
 });
+
+test('the opening follows the selected app language and Chinese speech remains Chinese', () => {
+  const person = { call: 'Ah Ma', zh: '阿嬷', lang: 'Mandarin' };
+  assert.match(demoReply({ person, phase: 'greet', responseLanguage: 'en-MY' }).reply, /Hello/);
+  assert.match(demoReply({ person, phase: 'greet', responseLanguage: 'ms-MY' }).reply, /apakah kisah/);
+  assert.match(demoReply({ person, responseLanguage: 'en-MY', messages: [{ role: 'me', text: '我不记得了' }] }).reply, /没关系/);
+});

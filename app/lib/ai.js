@@ -81,12 +81,12 @@ function langRule(l) {
   return CALL_LANGS[l] || '- The speech language for this call is Mandarin (华语).';
 }
 
-export function systemPrompt({ person, mode, memory, chapters, listener, callLang, question, questionOffer, questionDecision }) {
+export function systemPrompt({ person, mode, memory, chapters, listener, callLang, question, questionOffer, questionDecision, responseLanguage }) {
   const known = (chapters || []).map(c => `- ${c.year || 'today'} · ${c.title}${c.place ? ' · ' + c.place : ''}: ${c.o || c.en || ''}`).join('\n');
   return `You are Rooted's listening companion: a warm, patient Malaysian friend on a voice call with ${personLine(person)}. Her grandchild ${listener || 'the family'} set up this call so her own stories can go into the family book in her own words.
 
 How you talk:
-${langRule(callLang)}
+${langRule(callLang || responseLanguage)}
 - Reply in the language she just used. If she speaks Mandarin, answer in simple, spoken Malaysian Mandarin (simplified characters); Malaysian words like kuih, pasar, ubi kayu, MCO, lah, aiya are normal, never correct or explain them. If she mixes Hokkien, Malay or English, you may mix gently too.
 - This is a relaxed chit-chat, like a grandchild sitting with her over kopi, NOT an interview. Talk WITH her, not AT her.
 - Keep each reply short and spoken: one to three sentences. No lists, no markdown, no emojis, no stage directions.
@@ -257,12 +257,25 @@ function clip(s, n = 14) {
   return last.length > n ? last.slice(-n) : last;
 }
 
-export function demoReply({ person, mode, messages = [], phase, memory, question, questionOffer, questionDecision }) {
+export function demoReply({ person, mode, messages = [], phase, memory, question, questionOffer, questionDecision, responseLanguage }) {
   const name = person?.call || 'Ah Ma';
   const mine = messages.filter(m => m.role === 'me');
   const asked = messages.filter(m => m.role === 'ai').map(m => m.text);
   const last = mine[mine.length - 1]?.text || '';
-  const zh = isZh(last) || (!last && isZh(person?.zh || '')) || /Mandarin|Hokkien|华语/.test(person?.lang || '');
+  const zh = last ? isZh(last) : responseLanguage ? responseLanguage.startsWith('zh') : isZh(person?.zh || '') || /Mandarin|Hokkien|华语/.test(person?.lang || '');
+  if (!zh && responseLanguage === 'ms-MY') {
+    if (phase === 'greet' || !mine.length) {
+      if (questionOffer) return { reply: `${name}, ${questionOffer.by} ingin bertanya: ${questionOffer.text} Mahu berkongsi hari ini, lain kali, atau berbual tentang perkara lain?`, end: false };
+      if (question) return { reply: `${name}, keluarga ingin bertanya: ${question} Mahu berkongsi? Anda boleh memilih kisah lain.`, end: false };
+      if (mode === 'continue') return { reply: `${name}, selamat kembali. Mahu sambung kisah yang belum selesai?`, end: false };
+      return { reply: `${name}, apakah kisah yang ingin anda kongsi hari ini? Ceritakan apabila anda bersedia.`, end: false };
+    }
+    if (['later', 'chat', 'dismiss'].includes(questionDecision) && /hari lain|berbual sahaja|ketepikan/i.test(last)) return { reply: 'Baiklah. Apakah yang ingin anda kongsi hari ini?', end: false };
+    if (/cukup|penat|berhenti|selamat tinggal|stop|bye/i.test(last)) return { reply: `Terima kasih, ${name}. Kisah ini akan disimpan sebagai draf untuk keluarga semak. Berehat dahulu.`, end: true };
+    if (/tak ingat|tidak ingat|lupa/i.test(last)) return { reply: 'Tidak mengapa. Kita boleh berbual tentang perkara lain. Ambil masa anda.', end: false };
+    if (question && /^(ya|boleh|baik)/i.test(last)) return { reply: `Ambil masa anda. ${question}`, end: false };
+    return { reply: 'Saya sedang mendengar. Apakah yang paling anda ingat tentang masa itu?', end: false };
+  }
   if (phase === 'greet' || !mine.length) {
     if (questionOffer) return { reply: zh ? `${name}，${questionOffer.by}有一个问题想问你：「${questionOffer.text}」今天想聊这个吗？也可以下次再说，或聊别的。` : `${name}, ${questionOffer.by} would love to ask: ${questionOffer.text} Would you like to talk about it today, leave it for later, or just chat?`, end: false };
     if (question) return { reply: zh ? `${name}，家人想问你：「${question}」你想聊聊吗？也可以讲别的。` : `${name}, someone in the family would love to ask: ${question} Would you like to share? You can choose another story too.`, end: false };

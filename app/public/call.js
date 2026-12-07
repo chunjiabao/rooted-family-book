@@ -12,6 +12,11 @@
   const now = () => Date.now();
   function person() { const b = R.bookById(C.s.book); return b && R.pById(b, C.s.person); }
   function setActive(on) { const S = R.S(); S.activeCall = on ? { id: C.s.id, name: C.s.personName } : null; R.save(); }
+  window.addEventListener('rooted:languagechange', () => {
+    if (!C || C.phase === 'live' || C.s.lang) return;
+    C.lang = window.I18n?.speechLanguage() || C.lang;
+    if ($('#langSel')) $('#langSel').value = C.lang;
+  });
 
   function pendingOffer() {
     return C.s.mode !== 'continue' && C.s.questionOffer && !C.s.questionDecision;
@@ -23,10 +28,10 @@
   async function spokenChoice(text) {
     if (!pendingOffer()) return;
     let choice;
-    if (/不要问|不想讲|不想说|别再问|不再问|don't ask|do not ask|dismiss/i.test(text)) choice = 'dismiss';
-    else if (/下次|改天|迟点|later|another day|not today|nanti/i.test(text)) choice = 'later';
-    else if (/别的|其他|聊聊天|just chat|something else|another topic/i.test(text)) choice = 'chat';
-    else if (/^(可以|好[啊呀的吧]?|想[讲说聊]|愿意|yes|sure|okay|ok|boleh)([\s，,。.!！]|$)/i.test(text)) choice = 'accept';
+    if (/不要问|不想讲|不想说|别再问|不再问|don't ask|do not ask|dismiss|jangan tanya|tidak mahu|ketepikan/i.test(text)) choice = 'dismiss';
+    else if (/下次|改天|迟点|later|another day|not today|nanti|hari lain|lain kali|bukan hari ini/i.test(text)) choice = 'later';
+    else if (/别的|其他|聊聊天|just chat|something else|another topic|berbual sahaja|perkara lain/i.test(text)) choice = 'chat';
+    else if (/^(可以|好[啊呀的吧]?|想[讲说聊]|愿意|yes|sure|okay|ok|boleh|ya|baik)([\s，,。.!！]|$)/i.test(text)) choice = 'accept';
     if (choice) await chooseQuestion(choice);
   }
 
@@ -60,7 +65,7 @@
     if (C.phase === 'live') { /* came back to a live call */ }
     render();
   }
-  function guessLang(s) { const f = (() => { const b = R.bookById(s.book); return b && R.pById(b, s.person); })(); const l = (f && f.lang) || ''; return /Mandarin|Hokkien|华|Chinese/i.test(l) ? 'zh-CN' : /Cantonese|广东/i.test(l) ? 'zh-HK' : /Malay|Melayu/i.test(l) && !/English/i.test(l) ? 'ms-MY' : /English|Manglish/i.test(l) ? 'en-MY' : 'zh-CN'; }
+  function guessLang(s) { if (s.lang) return s.lang; if (window.I18n) return I18n.speechLanguage(); const f = (() => { const b = R.bookById(s.book); return b && R.pById(b, s.person); })(); const l = (f && f.lang) || ''; return /Mandarin|Hokkien|华|Chinese/i.test(l) ? 'zh-CN' : /Cantonese|广东/i.test(l) ? 'zh-HK' : /Malay|Melayu/i.test(l) && !/English/i.test(l) ? 'ms-MY' : /English|Manglish/i.test(l) ? 'en-MY' : 'zh-CN'; }
 
   function render() {
     const f = person(), cfg = R.APP.config || {}, live = C.phase === 'live';
@@ -71,7 +76,7 @@
       <div class="who2"><div class="p" id="pHer"><div class="portrait">${R.face(f)}</div><div class="nm">${esc(f.call)}<small>${esc(f.zh || '')}${C.s.mode === 'continue' ? ' · 继续上次的故事' : C.s.mode === 'more' ? ' · adding to a story' : ' · 新故事 new story'}</small></div></div>
         <div class="p" id="pAI"><div class="orb" id="orb"></div><div class="nm">Rooted<small>listening companion · computer voice</small></div></div></div>
       <div class="cstate" id="cstate"></div>
-      ${pendingOffer() ? `<section class="call-question question-offer"><h2>${esc(C.s.questionOffer.by)} has a question for you</h2><p>${esc(C.s.questionOffer.text)}</p><p class="dim">Would you like to talk about this today? You can also say your choice.</p><div class="offer-choices"><button class="btn amb" data-question-choice="accept">Answer this · 可以聊</button><button class="btn" data-question-choice="later">Another day · 下次</button><button class="btn" data-question-choice="chat">Just chat · 聊别的</button><button class="btn ghost" data-question-choice="dismiss">Set aside · 不想回答</button></div></section>` : C.s.questionText ? `<div class="call-question"><p class="dim">A question from ${esc(C.s.questionBy || 'your family')}</p><p>${esc(C.s.questionText)}</p><small>You can skip this and share something else.</small></div>` : ['later', 'chat', 'dismiss'].includes(C.s.questionDecision) ? '<p class="call-choice-note">We can follow whatever you feel like sharing today.</p>' : ''}
+      ${pendingOffer() ? `<section class="call-question question-offer"><h2>${esc(C.s.questionOffer.by)} has a question for you</h2><p ${C.s.questionOffer.sample ? 'data-i18n-sample' : ''}>${esc(C.s.questionOffer.text)}</p><p class="dim">Would you like to talk about this today? You can also say your choice.</p><div class="offer-choices"><button class="btn amb" data-question-choice="accept">Answer this · 可以聊</button><button class="btn" data-question-choice="later">Another day · 下次</button><button class="btn" data-question-choice="chat">Just chat · 聊别的</button><button class="btn ghost" data-question-choice="dismiss">Set aside · 不想回答</button></div></section>` : C.s.questionText ? `<div class="call-question"><p class="dim">A question from ${esc(C.s.questionBy || 'your family')}</p><p ${C.s.questionSample ? 'data-i18n-sample' : ''}>${esc(C.s.questionText)}</p><small>You can skip this and share something else.</small></div>` : ['later', 'chat', 'dismiss'].includes(C.s.questionDecision) ? '<p class="call-choice-note">We can follow whatever you feel like sharing today.</p>' : ''}
       <div id="warnBox"></div>
       <div class="tx" id="tx" aria-live="polite"></div>
       ${C.phase === 'pre' || C.phase === 'paused' ? `<div class="startcall">${!C.s.consent ? '<label class="consent-choice"><input type="checkbox" id="recordConsent"> I agree to record and save this conversation. I can stop, review, or discard it.</label>' : ''}<button class="btn amb" id="startBtn">${C.phase === 'paused' || C.s.messages.length > C.prevCount || (C.s.audio || []).length ? '🎙 Resume call · 继续' : C.s.mode === 'continue' ? '🎙 Start call · 继续上次的故事' : '🎙 Start call · 开始'}</button>
@@ -83,10 +88,10 @@
         ${elder ? '' : `<button class="cb ${C.typeOpen ? 'on' : ''}" id="typeBtn"><span class="c">⌨</span><span>Type</span></button>
         <button class="cb ${C.voiceOn ? 'on' : ''}" id="voiceBtn"><span class="c">${C.voiceOn ? '🔊' : '🔈'}</span><span>Voice ${C.voiceOn ? 'on' : 'off'}</span></button>`}
       </div>
-      <div class="src">${cfg.live ? `Replies: <b>${esc(cfg.provider === 'anthropic' ? 'Anthropic' : cfg.provider === 'ilmu' ? 'ILMU' : cfg.provider)}</b> (${esc(cfg.model)}), live.` : `<span class="demo"><b>DEMO MODE</b>: no AI key on the server, so replies are simple scripted lines, not an AI service.</span>`}
-        Live transcript: ${EL() ? 'ElevenLabs Scribe (live)' : SR ? 'browser speech recognition' : '<span class="demo">not available in this browser (use Chrome or Edge); typing works</span>'}
+      <div class="src">${cfg.live ? `<span>Replies:</span> <b data-i18n-skip>${esc(cfg.provider === 'anthropic' ? 'Claude' : cfg.provider === 'ilmu' ? 'ILMU' : cfg.provider)}</b><span data-i18n-skip>${cfg.linkVersion ? '' : ' (' + esc(cfg.model) + ')'}</span>` : `<span class="demo"><b>DEMO MODE</b> <span>${cfg.linkVersion ? 'Claude is not available in this view; typing works.' : 'No AI service is connected. Replies use a labelled demo script.'}</span></span>`}
+        <span>Live transcript:</span> <span>${EL() ? 'ElevenLabs Scribe (live)' : SR ? 'browser speech recognition' : 'not available in this browser (use Chrome or Edge); typing works'}</span>
         <select id="langSel" aria-label="Speech language" style="background:#0f0c09;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:2px 6px;margin-left:4px">${(EL() ? [['auto', '自动 Auto (mixed)'], ...LANGS] : LANGS).map(l => `<option value="${l[0]}" ${C.lang === l[0] ? 'selected' : ''}>${l[1]}</option>`).join('')}</select>
-        · Rooted's voice is a computer voice, never ${esc(f.call)}'s.
+        <span>Rooted uses a separate computer voice.</span>
         ${elder ? '' : ` · <button class="lnk" id="rehBtn" style="background:none;border:0;color:var(--amb);text-decoration:underline;padding:0">Mic failed? Rehearsal script</button>`}</div>
     </div>`;
     $('#startBtn') && ($('#startBtn').onclick = startCall);
@@ -99,7 +104,8 @@
           await chooseQuestion(choice);
           if (C.phase === 'live') {
             stopSpeech(); C.speaking = false;
-            C.s.messages.push({ role: 'me', text: ({ accept: '可以聊这个。Yes, I would like to answer.', later: '下次再讲。Another day.', chat: '今天聊别的。Just chat today.', dismiss: '这个不想回答。Set this question aside.' })[choice], t: now(), typed: true });
+            const choiceText = ({ accept: 'Yes, I would like to answer.', later: 'Another day.', chat: 'Just chat today.', dismiss: 'Set this question aside.' })[choice];
+            C.s.messages.push({ role: 'me', text: window.I18n ? I18n.translate(choiceText) : choiceText, t: now(), typed: true });
             await persist(); render(); await turn();
           } else render();
         } catch (error) { R.toast(error.message); render(); }
@@ -111,7 +117,7 @@
     $('#voiceBtn') && ($('#voiceBtn').onclick = () => { C.voiceOn = !C.voiceOn; if (!C.voiceOn) stopSpeech(); render(); });
     $('#typeSend').onclick = sendTyped;
     $('#typeIn').onkeydown = e => { if (e.key === 'Enter') sendTyped(); };
-    $('#langSel').onchange = e => { C.lang = e.target.value; srStop(); if (EL()) elClose(); srStart(); };
+    $('#langSel').onchange = e => { C.lang = e.target.value; C.s.lang = C.lang; persist(); srStop(); if (EL()) elClose(); srStart(); };
     $('#rehBtn') && ($('#rehBtn').onclick = rehearse);
     drawTx(); drawState(); drawWarn();
   }
@@ -320,7 +326,7 @@
     let r;
     try {
       r = await api('/api/chat', { method: 'POST', body: {
-        phase, mode: C.s.mode, memory: C.s.memory || '', question: C.s.questionText || '', questionOffer: pendingOffer() ? C.s.questionOffer : null, questionDecision: C.s.questionDecision, listener: R.U().name,
+        phase, mode: C.s.mode, responseLanguage: C.lang, memory: C.s.memory || '', question: C.s.questionSample && window.I18n ? I18n.translate(C.s.questionText) : C.s.questionText || '', questionOffer: pendingOffer() ? { ...C.s.questionOffer, text: C.s.questionOffer.sample && window.I18n ? I18n.translate(C.s.questionOffer.text) : C.s.questionOffer.text } : null, questionDecision: C.s.questionDecision, listener: R.U().name,
         person: { call: f.call, name: f.name, zh: f.zh, born: f.born, place: f.id === 'sample' ? 'Ipoh, Perak (now Cheras, Kuala Lumpur)' : f.place, lang: f.lang },
         chapters: R.chOf(f).slice(0, 12).map(c => ({ year: c.today ? 'today' : c.y, title: c.title, place: c.place, o: c.o })),
         messages: C.s.messages.map(m => ({ role: m.role, text: m.text })),

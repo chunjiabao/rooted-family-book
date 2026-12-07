@@ -190,9 +190,9 @@ async function api(req, res, url) {
       .filter(q => q.book === b.book && q.person === b.person && q.status === 'pending' && !(q.deferredUntil > Date.now()))
       .sort((a, b) => a.created - b.created)[0] : null;
     const s = {
-      questionOffer: offered ? { id: offered.id, text: offered.text, by: offered.by } : null,
+      questionOffer: offered ? { id: offered.id, text: offered.text, by: offered.by, sample: !!offered.sample } : null,
       questionDecision: question ? 'accept' : null,
-      question: question?.id || null, questionText: question?.text || '', questionBy: question?.by || '', topicIds: question?.topicIds || [], consent: null,
+      question: question?.id || null, questionText: question?.text || '', questionBy: question?.by || '', questionSample: !!question?.sample, topicIds: question?.topicIds || [], consent: null,
       id: store.id('s'), book: b.book, person: b.person, personName: b.personName || '', mode: ['continue', 'more'].includes(b.mode) ? b.mode : 'new',
       status: 'active', created: Date.now(), updated: Date.now(), messages: [], audio: [], memory: String(b.memory || '').slice(0, 4000), topic: b.topic || '', continues: b.continues || null,
     };
@@ -216,7 +216,7 @@ async function api(req, res, url) {
     if (!s.questionOffer || s.questionDecision || ['saved', 'discarded'].includes(s.status)) return send(res, 409, { error: 'This question offer has already been handled.' });
     const q = store.db.questions.find(q => q.id === s.questionOffer.id && q.book === s.book && q.person === s.person);
     if (!q || q.status !== 'pending') return send(res, 409, { error: 'This question is no longer waiting for an answer.' });
-    if (choice === 'accept') { s.question = q.id; s.questionText = q.text; s.questionBy = q.by; s.topicIds = q.topicIds || []; }
+    if (choice === 'accept') { s.question = q.id; s.questionText = q.text; s.questionBy = q.by; s.questionSample = !!q.sample; s.topicIds = q.topicIds || []; }
     if (choice === 'later') q.deferredUntil = Date.now() + 86400000;
     if (choice === 'dismiss') q.status = 'dismissed';
     s.questionDecision = choice; s.updated = Date.now(); store.save();
