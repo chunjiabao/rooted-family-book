@@ -1,10 +1,14 @@
 # Rooted · 林家家史书 (the app)
 
+## Integrated branch
+
+This branch combines the family-question, discovery, timeline, translation, and readability work with main's permanent Lim portraits, demo-reset guard, ILMU conversation provider, and ElevenLabs speech providers. A manually selected speech language takes priority over the interface language. Question-button actions are labelled separately from the storyteller's words and are excluded from the story text and AI story suggestions.
+
 ## Family questions and timeline
 
 The interface can be switched between **English**, **中文**, and **Bahasa Melayu** from the landing page, top navigation, or an open dialog. The preference is saved in this browser. Language changes update labels in place, preserving entered form values, page position, and live call state. Original stories, personal questions, and transcripts retain their source text; the existing book translation controls choose supporting English/Malay text or original-only reading separately.
 
-The selected interface language supplies the default speech-recognition language and opening greeting for a new call. A manually selected speech language or an active call keeps its current setting. Interface translations are maintained in `public/messages.js`, with in-place rendering and source-content exclusions in `public/i18n.js`. New interface copy should receive entries for Chinese and Malay. The Node app loads these automatically. The separate Artifact bundle also needs these assets and a language selector when it is rebuilt.
+The selected interface language supplies the default speech-recognition language and opening greeting for a new call. A manually selected speech language or an active call keeps its current setting. Interface translations are maintained in `public/messages.js`, with in-place rendering and source-content exclusions in `public/i18n.js`. New interface copy should receive entries for Chinese and Malay. The Node app loads these automatically.
 
 New calls now offer the oldest available pending question for that person, naming the family member who asked. The storyteller can answer, leave it for another day (offers pause for 24 hours), just chat for this session, or set the question aside. Common Mandarin, English, and Malay choice phrases work through the transcript, alongside explicit buttons. Continuing a conversation or adding to a chapter preserves that conversation instead of offering a new question. Set-aside questions can be restored from the inbox. Review includes a checkbox so an unrelated story can be saved without marking the question answered.
 
@@ -18,7 +22,7 @@ Recording requires an explicit agreement before starting. Review allows transcri
 
 Run `npm test` for the HTTP regression suite. It uses temporary data and a local test server. Run `npm run check` for the original preflight. Test real microphone capture, browser recognition, and your configured AI provider on the presentation device before the demo.
 
-Family/person edits still live in this browser. Questions, sessions, and drafts live on the Node server. Authentication, family access enforcement, and durable hosted storage remain future work. These additions target the Node app; the separate Claude Artifact shim needs equivalent question APIs and the new frontend assets before it can offer this flow.
+Family/person edits still live in this browser. Questions, sessions, and drafts live on the Node server. Authentication, family access enforcement, and durable hosted storage remain future work. These additions target the standalone Node app. The removed legacy Artifact bundle remains excluded.
 
 A laptop-first web app with a small Node server. It is the interactive family book from the brief: the bookshelf, the Lim family book (introduction, family tree, people, contents and numbered chapters), Ah Ma's **real `am1` recording** with her 原文, Elderly mode, a voice call with a **live microphone transcript** and AI replies, and saving the call as a **draft page** in Ah Ma's book.
 

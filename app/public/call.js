@@ -98,17 +98,24 @@
     $$('[data-question-choice]').forEach(button => {
       button.disabled = C.busy;
       button.onclick = async () => {
+        if (C.busy) return;
         const choice = button.dataset.questionChoice;
+        const buffered = (C.buffer + C.interim).trim();
+        if (C.phase === 'live') {
+          C.busy = true; stopSpeech(); C.speaking = false; srStop();
+          clearTimeout(C.timer); C.buffer = ''; C.interim = '';
+          if (buffered) C.s.messages.push({ role: 'me', text: buffered, t: now() });
+        }
         $$('[data-question-choice]').forEach(b => b.disabled = true);
         try {
           await chooseQuestion(choice);
           if (C.phase === 'live') {
             stopSpeech(); C.speaking = false;
             const choiceText = ({ accept: 'Yes, I would like to answer.', later: 'Another day.', chat: 'Just chat today.', dismiss: 'Set this question aside.' })[choice];
-            C.s.messages.push({ role: 'me', text: window.I18n ? I18n.translate(choiceText) : choiceText, t: now(), typed: true });
+            C.s.messages.push({ role: 'me', text: window.I18n ? I18n.translate(choiceText) : choiceText, t: now(), typed: true, control: true });
             await persist(); render(); await turn();
-          } else render();
-        } catch (error) { R.toast(error.message); render(); }
+          } else { C.busy = false; render(); }
+        } catch (error) { C.busy = false; R.toast(error.message); render(); srStart(); }
       };
     });
     $('#endBtn').onclick = () => (C.phase === 'live' ? hangup() : leave());
@@ -144,7 +151,7 @@
   function drawTx() {
     const el = $('#tx'); if (!el) return;
     const f = person(), msgs = C.s.messages;
-    const line = (m, k) => `<div class="ln ${m.role} ${k < C.prevCount ? 'old' : ''}"><span class="sp">${m.role === 'me' ? esc(f.call) + (m.typed ? ' · typed' : m.rehearsal ? ' · rehearsal' : '') : 'Rooted' + (m.source === 'demo' ? ' · demo' : '')}</span><span class="t">${esc(m.text)}</span></div>`;
+    const line = (m, k) => `<div class="ln ${m.role} ${k < C.prevCount ? 'old' : ''}"><span class="sp">${m.control ? 'Question choice' : m.role === 'me' ? esc(f.call) + (m.typed ? ' · typed' : m.rehearsal ? ' · rehearsal' : '') : 'Rooted' + (m.source === 'demo' ? ' · demo' : '')}</span><span class="t">${esc(m.text)}</span></div>`;
     let html = '';
     msgs.forEach((m, k) => { if (k === 0 && C.prevCount > 0) html += `<div class="div">上次 · Last time${C.s.seeded ? ' (3 days ago)' : ''}</div>`; if (k === C.prevCount && C.prevCount > 0) html += `<div class="div">今天 · Today</div>`; html += line(m, k); });
     if (C.phase === 'live' && (C.buffer || C.interim)) html += `<div class="ln me live"><span class="sp">${esc(f.call)} · speaking</span><span class="t">${esc(C.buffer + C.interim)}</span></div>`;
@@ -444,7 +451,7 @@
     const b = R.bookById(s.book), f = b && R.pById(b, s.person);
     if (!f) return R.nav('#/shelf');
     if (s.status === 'saved') return savedPanel(s, b, f);
-    const her = s.messages.filter(m => m.role === 'me');
+    const her = s.messages.filter(m => m.role === 'me' && !m.control);
     const original = her.map(m => m.text).join('\n');
     const rehearsal = her.length && her.every(m => m.rehearsal || m.typed);
     const elder = R.S().elder;
@@ -454,7 +461,7 @@
       <div class="rgrid">
         <div class="card"><div class="lab">🎙 Recording</div>${(s.audio || []).length ? s.audio.map((a, k) => `<audio controls preload="metadata" src="${esc(a.url)}" aria-label="Recording part ${k + 1}"></audio>`).join('') : `<p class="dim">${rehearsal ? 'Rehearsal or typed call: no recording.' : 'No audio was recorded in this call.'}</p>`}
           <div class="lab" style="margin-top:16px">原文 · ${esc(f.call)}'s exact words (live transcript)</div><label class="field"><span>Correct recognition mistakes while keeping their meaning</span><textarea id="reviewOriginal" class="zh" rows="5">${esc(original)}</textarea></label>
-          <details style="margin-top:12px"><summary class="dim" style="cursor:pointer">Full transcript with both speakers</summary>${s.messages.map(m => `<div class="tline ${m.role}" style="color:var(--ink)"><b style="color:${m.role === 'me' ? 'var(--amb)' : '#9fb3d9'}">${m.role === 'me' ? esc(f.call) : 'Rooted'}</b>${esc(m.text)}</div>`).join('')}</details></div>
+          <details style="margin-top:12px"><summary class="dim" style="cursor:pointer">Full transcript with both speakers</summary>${s.messages.map(m => `<div class="tline ${m.role}" style="color:var(--ink)"><b style="color:${m.role === 'me' ? 'var(--amb)' : '#9fb3d9'}">${m.control ? 'Question choice' : m.role === 'me' ? esc(f.call) : 'Rooted'}</b>${esc(m.text)}</div>`).join('')}</details></div>
         <div class="card"><div class="lab" id="sugLab">Suggested details · loading…</div>
           <label class="field"><span>Title</span><input id="dTitle"></label>
           <div class="mrow" style="grid-template-columns:.6fr 1.4fr"><label class="field"><span>Year (only if she said it)</span><input id="dYear"></label><label class="field"><span>Place (only if she said it)</span><input id="dPlace"></label></div>
@@ -478,7 +485,7 @@
       } catch (error) { $('#reviewError').textContent = 'Your call is kept. ' + error.message + ' Try saving again.'; btn.disabled = false; btn.textContent = 'Try saving again'; }
     };
     // AI-suggested title/summary/translation, kept separate from her words
-    const sug = await api('/api/suggest', { method: 'POST', body: { person: { call: f.call, name: f.name, zh: f.zh, born: f.born, place: f.place, lang: f.lang }, transcript: s.messages, memory: s.seeded ? s.memory : '' } }).catch(() => ({}));
+    const sug = await api('/api/suggest', { method: 'POST', body: { person: { call: f.call, name: f.name, zh: f.zh, born: f.born, place: f.place, lang: f.lang }, transcript: s.messages.filter(m => !m.control), memory: s.seeded ? s.memory : '' } }).catch(() => ({}));
     if (!$('#dTitle')) return;
     R.APP._sugSource = sug.source || '';
     $('#sugLab').textContent = ['anthropic', 'ilmu', 'openai'].includes(sug.source) ? 'Suggested by AI · edit freely' : 'Basic suggestion (demo mode, no AI) · edit freely';

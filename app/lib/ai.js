@@ -183,7 +183,7 @@ async function openaiText(cfg, system, messages, maxTokens) {
 /* ------------------------------------------------------------------ draft suggestion */
 
 export async function suggestChapter(cfg, { person, transcript, memory }) {
-  const herWords = transcript.filter(m => m.role === 'me').map(m => m.text).join('\n');
+  const herWords = transcript.filter(m => m.role === 'me' && !m.control).map(m => m.text).join('\n');
   if (cfg.provider === 'demo' || !herWords.trim()) return { ...demoSuggest(person, transcript), source: 'demo' };
   const system = `You help a family turn a recorded conversation into a DRAFT chapter for their family book. Use only what the storyteller actually said. Never invent details, dates, names or history. If the year or place was not said, leave it empty. Respond with JSON only, no code fences.`;
   const user = `Storyteller: ${personLine(person)}
@@ -332,7 +332,7 @@ export function demoReply({ person, mode, messages = [], phase, memory, question
 }
 
 function demoSuggest(person, transcript) {
-  const words = transcript.filter(m => m.role === 'me').map(m => m.text).join(' ');
+  const words = transcript.filter(m => m.role === 'me' && !m.control).map(m => m.text).join(' ');
   const ym = words.match(/\b(19[2-9]\d|20[0-2]\d)\b/);
   const y = ym ? ym[1] : /(九七|97)年/.test(words) ? '1997' : '';
   return {

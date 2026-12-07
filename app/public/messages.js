@@ -532,5 +532,6 @@ globalThis.RootedMessages = [
   ["Love & family topics with a story", "已有故事的爱情与家庭话题", "Topik cinta dan keluarga yang mempunyai kisah"],
   ["Traditions & culture topics with a story", "已有故事的传统与文化话题", "Topik tradisi dan budaya yang mempunyai kisah"],
   ["Story text", "故事文字", "Teks cerita"],
-  ["Original", "原文", "Asal"]
+  ["Original", "原文", "Asal"],
+  ["Question choice", "问题选项", "Pilihan soalan"]
 ];
