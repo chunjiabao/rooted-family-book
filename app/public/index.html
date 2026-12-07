@@ -10,6 +10,7 @@
 </head>
 <body class="v-landing">
 <a class="skip" href="#main">Skip to content</a>
+<label class="landing-language app-language">App language <select data-ui-language aria-label="App language"><option value="en" data-i18n-skip>English</option><option value="zh" data-i18n-skip>中文</option><option value="ms" data-i18n-skip>Bahasa Melayu</option></select></label>
 <header id="top" class="top" hidden>
   <div class="tl">
     <button class="brand" id="tBrand" title="Home">Rooted <span>家史</span></button>
@@ -17,6 +18,7 @@
     <span class="tbook" id="tBook"></span>
   </div>
   <div class="tr">
+    <label class="app-language">App language <select data-ui-language aria-label="App language"><option value="en" data-i18n-skip>English</option><option value="zh" data-i18n-skip>中文</option><option value="ms" data-i18n-skip>Bahasa Melayu</option></select></label>
     <div class="seg" id="tLang" role="group" aria-label="Translation">
       <button data-l="en" title="Show English translation">EN</button><button data-l="ms" title="Show Bahasa Melayu translation">BM</button><button data-l="none" title="原文 only">原文</button>
     </div>
@@ -41,7 +43,9 @@
 </main>
 <div id="pill" class="pill" hidden></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<div id="modal" class="modal" hidden><div class="mbox" role="dialog" aria-modal="true"><button class="mx" id="mClose" aria-label="Close">✕</button><div id="mBody"></div></div></div>
+<div id="modal" class="modal" hidden><div class="mbox" role="dialog" aria-modal="true"><button class="mx" id="mClose" aria-label="Close">✕</button><label class="app-language modal-language">App language <select data-ui-language aria-label="App language"><option value="en" data-i18n-skip>English</option><option value="zh" data-i18n-skip>中文</option><option value="ms" data-i18n-skip>Bahasa Melayu</option></select></label><div id="mBody"></div></div></div>
+<script src="/messages.js"></script>
+<script src="/i18n.js"></script>
 <script src="/data.js"></script>
 <script src="/history.js"></script>
 <script src="/topics.js"></script>

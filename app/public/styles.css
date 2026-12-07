@@ -362,6 +362,14 @@ body.elder .cstate{font-size:24px}
 .question-offer>p:nth-child(2){font-size:23px}
 .offer-choices{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0 4px}
 .call-choice-note{text-align:center;color:var(--dim)}
+.app-language{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim);white-space:nowrap}
+.app-language select{color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit;max-width:145px}
+.landing-language{display:none;position:absolute;top:20px;right:24px;z-index:21}
+body.v-landing>.landing-language{display:flex}
+.modal-language{margin:0 30px 22px 0}
+html[data-ui-language="zh"] h1,html[data-ui-language="zh"] h2,html[data-ui-language="zh"] h3,html[data-ui-language="zh"] .topic-name{font-family:var(--zh);line-height:1.4}
+.top .tr{flex-wrap:wrap;justify-content:flex-end}
+.top .tl{flex-shrink:0}
 .elder .offer-choices .btn{font-size:20px;padding:16px;min-height:58px}
 .topic-group>summary:hover .topic-name{text-decoration:underline;text-underline-offset:5px}
 @media(max-width:650px){

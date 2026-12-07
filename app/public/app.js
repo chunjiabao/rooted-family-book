@@ -271,14 +271,14 @@ const SPREAD = {
     const eldest = people(b)[0];
     const toc = people(b).map(f => {
       const pi = personIdx(f.id), chs = chOf(f), drs = draftsOf(b.id, f.id);
-      const head = `<li><button data-act="goto" data-i="${pi}">${esc(f.call)} <span class="zh" style="font-size:13px;color:#9a6327">${esc(f.zh || '')}</span></button><span class="dots"></span><span class="pg">${pg(pi)[0]}</span></li>`;
-      const subs = (f.id === 'sample' || chs.length > 1 || drs.length) ? chs.map(c => { const ci = chIdx(f.id, c.id); return `<li class="sub"><span class="yr">${esc(yl(c))}</span><button data-act="goto" data-i="${ci}">${esc(c.title)}</button><span class="dots"></span><span class="pg">${pg(ci)[0]}</span></li>`; }).join('') + drs.map(d => { const di = draftIdx(d.id); return `<li class="sub"><span class="yr">${esc(d.y || '')}</span><button data-act="goto" data-i="${di}">${esc(d.title)}</button>${d.status === 'draft' ? '<span class="dr">DRAFT</span>' : ''}<span class="dots"></span><span class="pg">${pg(di)[0]}</span></li>`; }).join('') : '';
+      const head = `<li><button data-act="goto" data-i="${pi}" data-i18n-skip>${esc(f.call)} <span class="zh" style="font-size:13px;color:#9a6327">${esc(f.zh || '')}</span></button><span class="dots"></span><span class="pg">${pg(pi)[0]}</span></li>`;
+      const subs = (f.id === 'sample' || chs.length > 1 || drs.length) ? chs.map(c => { const ci = chIdx(f.id, c.id); return `<li class="sub"><span class="yr">${esc(yl(c))}</span><button data-act="goto" data-i="${ci}" data-i18n-skip>${esc(c.title)}</button><span class="dots"></span><span class="pg">${pg(ci)[0]}</span></li>`; }).join('') + drs.map(d => { const di = draftIdx(d.id); return `<li class="sub"><span class="yr">${esc(d.y || '')}</span><button data-act="goto" data-i="${di}" data-i18n-skip>${esc(d.title)}</button>${d.status === 'draft' ? '<span class="dr">DRAFT</span>' : ''}<span class="dots"></span><span class="pg">${pg(di)[0]}</span></li>`; }).join('') : '';
       return head + subs;
     }).join('');
     return {
       l: `<div class="intro"><div class="kick">${b.id === 'b_lim' || b.id === 'b_wong' ? 'Sample family book · made up for the demo' : 'Family book'}</div>
         <h2>${esc(b.title)} ${b.zh ? `<span class="zh" style="color:#9a6327">${esc(b.zh)}</span>` : ''}</h2>
-        <p class="big">${esc(b.intro || (b.id === 'b_lim' ? 'We know Ah Ma as our grandmother. How much do we know about the life she lived before us? This book keeps the Lim family\'s stories in the words, and the voices, of the people who lived them: from a kampung house in Ipoh in 1945 to a video call in Cheras in 2020.' : `The stories of ${b.title}, told by the people who lived them.`))}</p>
+        <p class="big" ${b.intro ? 'data-i18n-skip' : ''}>${esc(b.intro || (b.id === 'b_lim' ? 'We know Ah Ma as our grandmother. How much do we know about the life she lived before us? This book keeps the Lim family\'s stories in the words, and the voices, of the people who lived them: from a kampung house in Ipoh in 1945 to a video call in Cheras in 2020.' : `The stories of ${b.title}, told by the people who lived them.`))}</p>
         <p class="dim">${b.films.length} people across ${new Set(b.films.map(f => f.gen)).size} generations · ${b.films.reduce((a, f) => a + f.ch.length, 0)} chapters${eldest ? ' · the eldest is ' + esc(eldest.call) + (eldest.born ? ', born ' + eldest.born : '') : ''}.</p>
         <div class="prow"><button class="btn amb" data-act="goto" data-i="1">See the family tree →</button>${ma ? `<button class="btn" data-act="goto" data-i="${personIdx('sample')}">Ah Ma's page</button>` : ''}</div>
         <p class="dim" style="margin-top:26px;font-size:13px">How to read this book: use ‹ › below or the arrow keys to turn pages; tap any name or chapter to jump there. Original words (原文) are always shown exactly as they were said. Translations are supporting copy.</p></div>`,
@@ -314,8 +314,8 @@ const SPREAD = {
     const f = pById(b, s.pid), chs = chOf(f), drs = draftsOf(b.id, f.id), u = f.user && userOf(f.user);
     const me = meIn(b);
     return {
-      l: `<div style="display:flex;gap:24px;align-items:center"><div class="portrait">${face(f, true)}</div><div><div class="kick">${esc(f.rel || 'Family')}${me && me.id !== f.id && me.id !== 'me' ? '' : ''}</div><h2 style="font-size:46px">${esc(f.call)}</h2>${f.zh ? `<div class="zh" style="font-size:26px;color:#9a6327">${esc(f.zh)}</div>` : ''}</div></div>
-        <dl class="facts"><dt>Full name</dt><dd>${esc(f.name || '—')}${f.zh ? ' · ' + esc(f.zh) : ''}</dd>
+      l: `<div style="display:flex;gap:24px;align-items:center"><div class="portrait">${face(f, true)}</div><div><div class="kick">${esc(f.rel || 'Family')}${me && me.id !== f.id && me.id !== 'me' ? '' : ''}</div><h2 data-i18n-skip style="font-size:46px">${esc(f.call)}</h2>${f.zh ? `<div class="zh" style="font-size:26px;color:#9a6327">${esc(f.zh)}</div>` : ''}</div></div>
+        <dl class="facts"><dt>Full name</dt><dd data-i18n-skip>${esc(f.name || '—')}${f.zh ? ' · ' + esc(f.zh) : ''}</dd>
         <dt>Relationship</dt><dd>${esc(f.rel || '—')}${me && f.id !== me.id ? ` <span class="dim">(to ${esc(me.call === 'Jia Hui' || !me.call ? 'Jia Hui' : me.call)})</span>` : ''}</dd>
         <dt>Born</dt><dd>${esc(f.born || 'unknown')}${f.id === 'sample' ? ', Ipoh, Perak' : ''}</dd>
         <dt>Birthplace / home</dt><dd>${esc(f.id === 'sample' ? 'Ipoh, Perak · now Cheras, Kuala Lumpur' : f.place || '—')}</dd>
@@ -326,7 +326,7 @@ const SPREAD = {
         ${(f.mem || []).length ? `<div class="yw"><div class="lab" style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8d4f14;font-weight:600">What the family remembers</div>${f.mem.map(m => `<div class="mem">"${esc(m[1])}" <span class="dim" style="font-family:var(--sans);font-size:12px">· ${esc(m[0])}</span></div>`).join('')}</div>` : ''}`,
       r: `<div class="kick">${esc(f.call)}'s chapters</div><h3>${chs.length ? 'Contents' : 'No chapters yet'}</h3>
         <ul class="toc">${chs.map((c, k) => { const ci = chIdx(f.id, c.id); return `<li><span class="yr">${esc(yl(c))}</span><button data-act="goto" data-i="${ci}">${k + 1}. ${esc(c.title)}</button>${recFor(c) ? ' <span title="Has a real recording">🎙</span>' : ''}<span class="dots"></span><span class="pg">${pg(ci)[0]}</span></li>`; }).join('')}
-        ${drs.map(d => { const di = draftIdx(d.id); return `<li><span class="yr">${esc(d.y || '')}</span><button data-act="goto" data-i="${di}">${esc(d.title)}</button>${d.status === 'draft' ? '<span class="dr">DRAFT</span>' : ''}<span class="dots"></span><span class="pg">${pg(di)[0]}</span></li>`; }).join('')}</ul>
+        ${drs.map(d => { const di = draftIdx(d.id); return `<li><span class="yr">${esc(d.y || '')}</span><button data-act="goto" data-i="${di}" data-i18n-skip>${esc(d.title)}</button>${d.status === 'draft' ? '<span class="dr">DRAFT</span>' : ''}<span class="dots"></span><span class="pg">${pg(di)[0]}</span></li>`; }).join('')}</ul>
         ${chs.length ? `<div class="prow"><button class="btn amb" data-act="goto" data-i="${chIdx(f.id, chs[0].id)}">Open chapter 1${chs[0].y ? ' · ' + chs[0].y : ''} →</button></div>` : `<p class="dim">Add the first story by talking with ${esc(f.call)} or typing it in.</p>`}
         ${(f.traits || []).length ? `<div class="yw"><div class="lab">In her own way</div>${f.traits.map(t => `<span class="chip"><span class="zh">${esc(t.zh)}</span> ${esc(t.en)}</span>`).join('')}</div>` : ''}`,
     };
@@ -352,7 +352,7 @@ const SPREAD = {
         ${tr ? `<div class="trans">${esc(tr)}</div>` : ''}</div>
         ${link ? `<p style="margin-top:14px">↪ <button class="lnk" data-act="gotoCh" data-pid="${esc(c.link.pid)}" data-cid="${esc(c.link.cid)}">${esc(c.link.label)}</button></p>` : ''}
         <div class="prow"><button class="btn sm" data-act="more" data-pid="${esc(f.id)}" data-cid="${esc(c.id)}">More ⋯</button><button class="btn sm" data-act="talkMore" data-pid="${esc(f.id)}" data-cid="${esc(c.id)}">Add more to this story</button><button class="btn sm ghost" data-act="goto" data-i="${personIdx(f.id)}">${esc(f.call)}'s page</button></div>
-        <div class="origin"><b>Where this comes from.</b> ${rec ? (rec.origin === 'attached' ? `Narration: a recording of ${esc(f.call)} attached by the family.` : `Narration: ${esc(f.call)}'s own recorded voice (${esc(c.id)}), unedited.`) : 'Narration: no recording yet; nothing is read aloud in her place.'} ${c.sample ? 'Text: fictional dialogue written for the demo' : '原文: ' + (c.src ? 'exact words from ' + esc(c.src) : 'as told by ' + esc(f.call))}. ${tr ? (S.lang === 'ms' ? 'Malay' : 'English') + ' translation: supporting copy, not her words.' : ''} ${c.by ? 'Added by ' + esc(c.by) + '.' : ''}${rec ? ' <span class="dim">The highlight follows the recording approximately.</span>' : ''}</div>`,
+        <div class="origin"><b>Where this comes from.</b> <span>${rec ? (rec.origin === 'attached' ? `Narration: a recording of ${esc(f.call)} attached by the family.` : `Narration: ${esc(f.call)}'s own recorded voice (${esc(c.id)}), unedited.`) : 'Narration: no recording yet; nothing is read aloud in her place.'}</span> <span>${c.sample ? 'Text: fictional dialogue written for the demo.' : c.src ? `Original text: exact words from ${esc(c.src)}.` : `Original text: as told by ${esc(f.call)}.`}</span> ${tr ? `<span>${S.lang === 'ms' ? 'Malay' : 'English'} translation: supporting copy, not her words.</span>` : ''} ${c.by ? `<span>Added by ${esc(c.by)}.</span>` : ''}${rec ? ' <span class="dim">The highlight follows the recording approximately.</span>' : ''}</div>`,
     };
   },
   draft(b, s) {
@@ -364,11 +364,11 @@ const SPREAD = {
       lc: 'chl',
       l: `<div class="scene">${svgScene(d.scene || 'generic')}</div>
         <div class="cap">${pub ? '' : '<span class="draftrib">DRAFT · NOT YET PUBLISHED</span>'}<div class="kick" style="margin-top:10px">${esc(f.call)} · ${pub ? 'New chapter' : 'New page'}${d.y ? ' · ' + esc(d.y) : ''}</div><h2>${esc(d.title)}</h2><div class="where">${esc(d.place || '')}</div>
-        <p style="font-size:13px;opacity:.85;margin-top:10px">${d.origin === 'typed' ? 'Typed in by ' + esc(d.by || 'the family') : d.origin === 'rehearsal' ? 'Rehearsal script (not a live recording)' : 'Recorded in a Rooted call'} · ${new Date(d.created).toLocaleString()}</p></div>`,
+        <p style="font-size:13px;opacity:.85;margin-top:10px">${d.origin === 'typed' ? 'Typed in by ' + esc(d.by || 'the family') : d.origin === 'rehearsal' ? 'Rehearsal script (not a live recording)' : 'Recorded in a Rooted call'} · <time data-i18n-skip datetime="${new Date(d.created).toISOString()}">${window.I18n ? I18n.formatDate(d.created) : new Date(d.created).toLocaleString()}</time></p></div>`,
       r: `${d.questionText ? `<div class="yw"><div class="lab">A question from the family</div><p>${esc(d.questionText)}</p></div>` : ''}<div class="narr"><div class="lab">${d.audio && d.audio.length ? `🎙 ${esc(f.call)}'s voice · recorded in the call` : 'No recording'}</div>
           ${(d.audio || []).map((a, k) => `<audio controls preload="metadata" src="${esc(a.url)}" aria-label="Recording part ${k + 1}"></audio>`).join('') || `<p class="dim" style="font-size:13px;margin:6px 0 0">${d.origin === 'rehearsal' ? 'This was a rehearsal with scripted text, so there is no recording.' : 'There is no audio for this page.'}</p>`}</div>
         <div class="yw"><div class="lab">原文 · ${esc(f.call)}'s exact words${d.origin === 'call' ? ' (live transcript, unedited)' : ''}</div><div class="orig" style="font-size:19px">${esc(d.original || '—').replace(/\n/g, '<br>')}</div>${tr ? `<div class="trans">${esc(tr)}</div>` : ''}</div>
-        ${d.sum ? `<div class="yw"><div class="lab">Story notes · edited prose${d.aiSource && d.aiSource !== 'demo' && d.aiSource !== 'none' ? ' suggested by AI' : ''}</div><p style="font-family:var(--serif);font-size:17px;margin:0">${esc(d.sum)}</p></div>` : ''}
+        ${d.sum ? `<div class="yw"><div class="lab">Story notes · edited prose${d.aiSource && d.aiSource !== 'demo' && d.aiSource !== 'none' ? ' suggested by AI' : ''}</div><p data-i18n-skip style="font-family:var(--serif);font-size:17px;margin:0">${esc(d.sum)}</p></div>` : ''}
         ${(d.transcript || []).length ? `<details style="margin-top:12px"><summary class="dim" style="cursor:pointer">Full call transcript (${d.transcript.length} lines)</summary>${d.transcript.map(m => `<div class="tline ${m.role}"><b>${m.role === 'me' ? esc(f.call) : 'Rooted'}</b>${esc(m.text)}</div>`).join('')}</details>` : ''}
         <div class="prow">${pub ? '' : `<button class="btn amb sm" data-act="publish" data-id="${esc(d.id)}">Publish to the book</button>`}<button class="btn sm" data-act="editDraft" data-id="${esc(d.id)}">Edit details</button><button class="btn sm ghost" data-act="discard" data-id="${esc(d.id)}">${pub ? 'Remove' : 'Discard draft'}</button></div>
         <div class="origin">${pub ? 'Published by the family.' : 'Only the family sees drafts. Edit or discard before publishing.'} Her recording and exact words are kept together; translations and notes are kept separately.</div>`,
@@ -459,7 +459,7 @@ async function showElder(bid, pid) {
   const chs = chOf(f);
   $('#vElder').innerHTML = `<div class="elderwrap">
     <div class="portrait">${face(f)}</div>
-    <h1>${esc(f.call)} <span class="zh">${esc(f.zh || '')}</span></h1>
+    <h1 data-i18n-skip>${esc(f.call)} <span class="zh">${esc(f.zh || '')}</span></h1>
     <p class="dim" style="font-size:20px;margin:0">${esc(b.title)} · ${chs.length} 个故事 stories</p>
     <div class="ebtns">
       <button class="ebig prim" data-act="elderContinue" data-b="${esc(b.id)}" data-id="${esc(f.id)}" ${last ? '' : 'disabled style="opacity:.5"'}><span class="zh">继续上次的故事</span><small>Continue last story</small>${lastMe ? `<span class="mem2 zh">上次讲到：「${esc(lastMe.text.slice(-22))}」</span>` : '<span class="mem2">没有未讲完的故事</span>'}</button>
@@ -547,7 +547,7 @@ function moreModal(pid, cid) {
   const b = bookById(BK.bid), f = pById(b, pid), c = f.ch.find(x => x.id === cid), n = chOf(f).findIndex(x => x.id === cid) + 1;
   const locked = !!c.src;
   openModal(`<div class="kick">Chapter ${n} · ${esc(yl(c))}</div><h2>${esc(c.title)}</h2><p class="dim">${esc(c.place || '')}</p>
-   ${c.sum ? `<p style="font-family:var(--serif);font-size:20px;border-left:2px solid var(--amb);padding-left:14px">${esc(c.sum)}</p><p class="dim" style="font-size:12px">Story notes: edited prose written by the family, not ${esc(f.call)}'s words.</p>` : ''}
+   ${c.sum ? `<p data-i18n-skip style="font-family:var(--serif);font-size:20px;border-left:2px solid var(--amb);padding-left:14px">${esc(c.sum)}</p><p class="dim" style="font-size:12px">Story notes: edited prose written by the family, not ${esc(f.call)}'s words.</p>` : ''}
    ${(c.people || []).length ? `<div class="kick" style="margin-top:16px">People in this chapter</div><div style="margin-top:8px">${c.people.map(p => `<span class="chip">${esc(p)}</span>`).join('')}</div>` : ''}
    ${(c.ask || []).length ? `<div class="kick" style="margin-top:16px">Ask ${esc(f.call)} next time</div>${c.ask.map(q => `<p style="font-family:var(--serif);font-size:19px;border-left:2px solid var(--amb);padding-left:12px;margin:8px 0">${esc(q)}</p>`).join('')}` : ''}
    <div class="rbtns"><button class="btn" data-act="talkMore" data-pid="${esc(pid)}" data-cid="${esc(cid)}">Add more to this story</button></div>
