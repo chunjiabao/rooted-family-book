@@ -8,10 +8,7 @@ The sample book now uses seven Ah Ma chapters: `am1`, `am_spoonful`, `am_tree`, 
 
 ## am1 · 1945 · Born as the Japanese left · Ipoh
 
-我妈妈讲，我出世那年，日本兵刚刚走。家里没有米，天天吃 ubi kayu，吃到怕。可是她讲，至少不用再躲了。
-
-## am1 · 1945 · Born as the Japanese Left · Ipoh
-我妈妈以前常常跟我讲，我是日本人快要离开的那个年代出生的。当然，那时候发生的事情我自己是不记得的。都是妈妈在我长大以后，一边做家务，一边慢慢告诉我的。她说我出生的时候，家里连一块像样的包被都没有。就把以前穿旧了的衣服洗干净，剪成几块布，拿来包我。
+我妈妈讲，我出世那年，日本兵刚刚走。家里没有米，天天吃 ubi kayu，吃到怕。可是她讲，至少不用再躲了
 
 ## am2 · 1951 · Barbed wire around the new village · a New Village, Ipoh
 

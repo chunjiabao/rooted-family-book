@@ -79,7 +79,8 @@ function audioManifest() {
   try { explicit = JSON.parse(fs.readFileSync(path.join(AUDIO_DIR, 'manifest.json'), 'utf8')); } catch {}
   let files = [];
   try { files = fs.readdirSync(AUDIO_DIR); } catch {}
-  const AUDIO_EXT = ['.m4a', '.mp3', '.wav', '.ogg', '.webm', '.aac', '.mp4'];
+  // Prefer the MP3 copy for broad browser compatibility; M4A/MP4 remain fallbacks.
+  const AUDIO_EXT = ['.mp3', '.m4a', '.wav', '.ogg', '.webm', '.aac', '.mp4'];
   for (let i = 1; i <= 9; i++) {
     const ids = 'am' + i;
     const list = [];

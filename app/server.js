@@ -30,7 +30,8 @@ const MIME = {
   '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.avif': 'image/avif',
   '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.mp4': 'audio/mp4', '.aac': 'audio/aac', '.wav': 'audio/wav', '.ogg': 'audio/ogg', '.oga': 'audio/ogg', '.webm': 'audio/webm', '.ico': 'image/x-icon',
 };
-const AUDIO_EXT = ['.m4a', '.mp3', '.wav', '.ogg', '.webm', '.aac', '.mp4'];
+// Prefer the MP3 copy for broad browser compatibility; M4A/MP4 remain fallbacks.
+const AUDIO_EXT = ['.mp3', '.m4a', '.wav', '.ogg', '.webm', '.aac', '.mp4'];
 
 /* ------------------------------------------------------------------ audio manifest */
 // am1..am9: an explicit audio/manifest.json wins; otherwise any am<N>.<ext> found in audio/.
