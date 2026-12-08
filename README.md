@@ -2,6 +2,10 @@
 
 **Preserve your family's memories before they disappear.**
 
+
+[Try the live demo](https://rooted-family-book.onrender.com) 
+[Watch the demo video](https://youtu.be/aIDNGtuX1EY)
+
 Rooted is a warm, book-style web app where Malaysian families record their elders' life stories through AI-assisted voice conversations — and keep them, in their own words, in a beautiful family book that generations can revisit.
 
 <p>
