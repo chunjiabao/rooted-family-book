@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: rooted-family-book
+    runtime: node
+    rootDir: app
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: AI_PROVIDER
+        value: demo
+      - key: TTS_PROVIDER
+        value: browser
