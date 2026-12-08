@@ -1,43 +1,66 @@
 # Ah Ma · Tan Siew Lan / 陈秀兰 — nine original recordings
+
 Record each passage slowly and warmly in Malaysian Mandarin, around 10–20 seconds. The Chinese text is the original (原文); display English only as an optional translation. Record actual voice files as `audio/am1.mp3` through `audio/am9.mp3` (or update manifest to chosen extensions).
 
-All personal narratives below are FICTIONAL demo stories written for the Rooted sample family, set against documented historical events. They are not real testimony.
+Four additional fictional chapters narrated by Ah Ma live in `app/public/data.js`: `am_spoonful` (One more spoonful), `am_tree` (The tree we could not take), `am_five_cents` (Five cents before sunrise), and `am_trays` (He washed the trays). Each has its own chapter page and Chinese, English, and Malay text; these are separate from the nine original scripts below.
+
+The sample book now uses seven Ah Ma chapters: `am1`, `am_spoonful`, `am_tree`, `am_five_cents`, `am5`, `am_trays`, and `am8`, in that order. The four longer stories remain, with three short chapters for the recorded introduction, meeting Ah Kong, and the closing video call. The 1980 move to Pudu is recalled briefly in `am_trays`. The other original scripts below are retained as source material rather than separate book chapters.
+
+## am1 · 1945 · Born as the Japanese left · Ipoh
+
+我妈妈讲，我出世那年，日本兵刚刚走。家里没有米，天天吃 ubi kayu，吃到怕。可是她讲，至少不用再躲了。
 
 ## am1 · 1945 · Born as the Japanese Left · Ipoh
 我妈妈以前常常跟我讲，我是日本人快要离开的那个年代出生的。当然，那时候发生的事情我自己是不记得的。都是妈妈在我长大以后，一边做家务，一边慢慢告诉我的。她说我出生的时候，家里连一块像样的包被都没有。就把以前穿旧了的衣服洗干净，剪成几块布，拿来包我。
 
-战争虽然结束了，生活也不是马上变好的。屋子还是那间屋子，米缸里面还是没有多少米。大人最担心的是明天有没有工做，孩子有没有东西吃。妈妈有一个习惯，每次煮饭之前，她都会先留下一小把米，放进另外一个罐子里面。她说，今天有得吃，不代表明天也有。
+## am2 · 1951 · Barbed wire around the new village · a New Village, Ipoh
+
+打 Emergency 的时候，政府把我们全部搬进新村，四周围都是铁线网。早上出门，马打要检查，连米都不可以多带，怕拿去给山里的人。
 
 我小时候觉得她很奇怪，为什么一点点米也要收起来。后来自己有了孩子，才知道那是她从战争里面学会的东西。现在你们打开冰箱，里面什么都有。那个年代，我们每天能一家人坐下来吃饭，就已经很满足了。
 
-My mother often told me that I was born around the end of the Japanese occupation. I do not remember those years myself; these were the stories she passed down to me. Even after the war ended, food and clothing remained scarce in our household. She always saved a little rice for tomorrow, a habit I only understood after becoming a mother myself.
+## am3 · 1957 · Shouting Merdeka at the coffee shop · Ipoh
+
+独立那天，大家挤在咖啡店听收音机。东姑喊 "Merdeka!" 七次，我们也跟着喊，喊到喉咙都哑了。
 
 ## am2 · 1951 · Barbed Wire Around the New Village · A New Village, Ipoh
 我六岁左右的时候，我们一家人搬进了新村。以前住的地方比较散，屋子旁边都是树，还有人种菜。后来大人说不能继续住在那里，要搬去一个新的地方。新村四周有围栏，进进出出都有规矩。小时候的我不懂为什么，只觉得以前可以随便跑出去玩，现在连出去都要问大人。
 
-我们刚搬进去的时候，屋子里面没有多少家具。一张木桌，几张凳子，晚上兄弟姐妹挤在一起睡。但是新村也慢慢热闹起来了。有人开杂货店，有人卖面，有人骑脚车到附近的地方做工。每天早上都听得到脚车铃声，还有邻居在屋子外面喊小孩子起床。
+## am4 · 1962 · Kuih at the morning market · Pasar Besar Ipoh
+
+天还没亮就起身做 kuih，一块卖五分钱。全部卖完，才可以回家。
 
 我妈妈不识很多字，所以每次有通知，她就去问隔壁比较会读书的人。谁家有困难，大家也会互相帮忙。我后来才知道，我们小时候住的那个地方，原来跟整个马来亚当时发生的事情有关。对我们小孩子来说，那只是我们的家。我们在那里长大、交朋友，也在那里第一次知道，原来家是可以重新建立起来的。
 
-When I was around six, our family moved into a New Village. There were fences and rules governing movement. Our new house had very little furniture, but the neighbourhood gradually became lively with grocery shops, food stalls and bicycles. As children, we did not understand the political circumstances behind our relocation. To us, it was simply the place where we grew up.
+## am5 · 1968 · Thirty days of kuih · Ipoh
+
+你阿公每天来买 kuih，买到第三十天，才敢跟我讲话。
 
 ## am3 · 1957 · Shouting Merdeka at the Coffee Shop · Ipoh
 那天早上，爸爸很早就叫我们起床，说今天不一样，是一个大日子。我们家没有收音机，所以爸爸带我去附近的咖啡店。那里已经坐满了人，连平时不怎么讲话的几个uncle，也围在一起听消息。咖啡店里面有咖啡的味道，桌上放着烤面包和半生熟鸡蛋。有人把收音机的声音开得很大，大家都安静下来。
 
-后来听到 Merdeka，有人跟着喊，有人拍手。我其实不太明白独立是什么意思，就问爸爸，以后是不是不用给英国人管了？爸爸笑了一下，说，以后这个地方就是我们自己的国家了。但是国家要变好，也要靠住在这里的每一个人。
+## am6 · 1980 · Two bags and three children · Pudu, Kuala Lumpur
+
+我们坐巴士来吉隆坡，只带了两个箱子，还有三个孩子。第一间屋子在 Pudu，跟别人分租一个房间。
 
 回家的路上，我看到杂货店老板挂起了旗子，小孩子拿着纸做的小旗到处跑。我印象最深的不是那些旗，也不是大家喊得多大声，而是爸爸那天很开心。平时总是在担心生意和生活的人，那天好像终于可以想一想未来了。
 
-On Merdeka morning, my father took me to a crowded coffee shop because we did not own a radio. People gathered around to listen to the news, cheering when they heard the declaration of independence. I asked my father what independence meant. He told me that this was now our own country, and its future depended on everyone who called it home.
+## am7 · 1997 · Back to the market · Pudu, Kuala Lumpur
+
+九七年经济很坏，钱一下子不值钱。你阿公的生意差点关门，我又回去巴刹卖 kuih，一样天还没亮就起身。
 
 ## am4 · 1962 · Kuih at the Morning Market · Pasar Besar Ipoh
 我十七岁的时候，就跟妈妈一起去巴刹卖糕点了。每天凌晨四点左右，我们就要起来。妈妈负责磨米、准备材料，我就在旁边帮忙洗香蕉叶、切椰糖。那时候哪里有什么电动搅拌机。很多东西都是用手慢慢做出来的。椰浆要自己挤，米浆要自己磨，连火候也是靠经验。
 
-妈妈教我做 ang ku kuih 的时候，从来没有给我什么食谱。她只会说，粉太干了就加一点水，太湿了就再揉一揉。我问她到底要加多少，她就把我的手拉过去，让我自己摸。她说，做多几次，你的手自然会知道。
+## am8 · 2020 · Seeing their faces again · Cheras, Kuala Lumpur
+
+MCO 的时候，不可以去看孙子。佳慧教我用手机 video call，我看到他们的脸，就哭了。
 
 到了巴刹，我们把糕点排在盘子里面，用香蕉叶垫着。熟客经过，有些人还没有开口，我就知道他们平时喜欢吃什么。卖剩的糕点，我们有时带回家给弟弟妹妹吃，有时就分给旁边收档的人。那时候赚的钱不多，但是我第一次知道，原来自己做出来的东西，也可以养活一家人。
 
-At seventeen, I began helping my mother sell kuih at the morning market. We woke before sunrise to prepare banana leaves, coconut milk and rice flour by hand. My mother never measured ingredients precisely. She taught me to understand the dough through touch and experience. Selling kuih was how I first learned that something made with my own hands could help support a family.
+## am9 · Today · What she wants us to remember · Cheras, Kuala Lumpur
+
+我这一世没读多少书，但是我的孩子个个都比我好。做人要勤劳，也要懂得感恩。
 
 ## am5 · 1968 · Thirty Days of Kuih · Ipoh
 我跟你们阿公认识的时候，他不是一个很会讲话的人。他以前常常经过巴刹，有时候买两个糕，有时候买四个。我问他怎么买这么多，他说带回去给一起做工的人吃。后来才知道，有几个糕其实是他自己吃掉的。
